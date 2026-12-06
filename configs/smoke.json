@@ -1,0 +1,11 @@
+{
+  "name": "smoke",
+  "model": "unsloth/Meta-Llama-3.1-8B-Instruct",
+  "ctx_tokens": 4096,
+  "n_screen": 64,
+  "n_known": 3,
+  "n_unknown": 2,
+  "methods": ["random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip"],
+  "ratios": [0.5, 0.75, 0.9],
+  "seed": 0
+}
