@@ -29,9 +29,10 @@ def expand(model, keys):
 def attention(model, li, h, keys, start):
     q = queries(model, li, h, start).float()
     scale = getattr(model.model.layers[li].self_attn, "scaling", q.shape[-1] ** -0.5)
-    logits = torch.matmul(q, keys.transpose(2, 3)) * scale
-    mask = torch.full(logits.shape[-2:], float("-inf"), device=logits.device).triu(start + 1)
-    return torch.softmax(logits + mask, dim=-1)
+    logits = torch.matmul(q, keys.transpose(2, 3)).mul_(scale)
+    rows = torch.arange(logits.shape[-2], device=logits.device).unsqueeze(1) + start
+    future = torch.arange(logits.shape[-1], device=logits.device).unsqueeze(0) > rows
+    return logits.masked_fill_(future, float("-inf")).softmax(dim=-1)
 
 
 def snapkv(model, li, h, keys, kernel):

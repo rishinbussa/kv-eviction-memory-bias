@@ -147,25 +147,40 @@ def _scores(model, prompts, layout, methods, cfg, seed):
             scores[m] = [scoring.snapkv(model, li, hidden[li], k, cfg.kernel) for li, (k, _) in enumerate(kv)]
         elif m != "kvzip":
             scores[m] = [scoring.simple(m, k, seed * 1000 + li, cfg.n_sink) for li, (k, _) in enumerate(kv)]
+    del hidden
     if "kvzip" in methods:
-        rec, n_prompt = prompts.reconstruction(layout)
-        hidden = _forward(model, rec, cache, start=L, keep=slice(n_prompt, None))
-        scores["kvzip"] = [scoring.kvzip(model, li, hidden[li], layer_kv(cache, li)[0], L, L + n_prompt, cfg.chunk)
-                           for li in range(n_layers(model))]
+        scores["kvzip"] = _kvzip_scores(model, prompts, layout, cache, cfg)
     return kv, scores
+
+
+def _kvzip_scores(model, prompts, layout, cache, cfg):
+    L = len(layout.context)
+    rec, n_prompt = prompts.reconstruction(layout)
+    scores, hooks = {}, []
+    for li, layer in enumerate(model.model.layers):
+        def score(mod, args, kwargs, output, li=li):
+            h = _hidden(args, kwargs)[:, n_prompt:]
+            scores[li] = scoring.kvzip(model, li, h, layer_kv(cache, li)[0], L, L + n_prompt, cfg.chunk)
+        hooks.append(layer.self_attn.register_forward_hook(score, with_kwargs=True))
+    pos = torch.arange(L, L + len(rec), device=model.device).unsqueeze(0)
+    try:
+        model.model(input_ids=torch.tensor([rec], device=model.device), position_ids=pos, past_key_values=cache, use_cache=True)
+    finally:
+        for h in hooks:
+            h.remove()
+    return [scores[li] for li in range(n_layers(model))]
 
 
 def _evict_and_answer(model, dec, kv, scores, methods, layout, ratios, floor):
     L, out = len(layout.context), []
     for r in ratios:
         n_keep = max(floor, int(L * (1 - r)))
-        sequences, survs = [], []
-        for m in methods:
-            idx = [keep_indices(s, n_keep) for s in scores[m]]
-            sequences.append([gather(k, v, i) for (k, v), i in zip(kv, idx)])
-            survs.append(survival(idx, L, layout.answer))
-        cache = build_cache(model, sequences)
-        del sequences
+        idx = {m: [keep_indices(s, n_keep) for s in scores[m]] for m in methods}
+        survs = [survival(idx[m], L, layout.answer) for m in methods]
+        cache = new_cache(model.config)
+        for li, (k, v) in enumerate(kv):
+            parts = [gather(k, v, idx[m][li]) for m in methods]
+            cache.update(torch.cat([p[0] for p in parts]), torch.cat([p[1] for p in parts]), li)
         texts, conf = dec.run(cache, layout.tail, L, len(methods))
         del cache
         out += [_row(m, r, t, c, s, L) for m, s, t, c in zip(methods, survs, texts, conf)]

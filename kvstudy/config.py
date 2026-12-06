@@ -15,7 +15,7 @@ class Config:
     window: int = 64
     kernel: int = 5
     n_sink: int = 4
-    chunk: int = 256
+    chunk: int = 128
     max_new_tokens: int = 20
     max_passage_tokens: int = 800
     seed: int = 0
