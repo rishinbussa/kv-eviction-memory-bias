@@ -1,0 +1,16 @@
+{
+  "context_tokens": 4210,
+  "answer_copies": 1,
+  "attention_rebuild_error": 0.00244,
+  "keep_everything_matches_no_eviction": true,
+  "split_decoding_matches_generate": true,
+  "answers": {
+    "random": "775 episodes.",
+    "knorm": "775 episodes.",
+    "full": "775 episodes."
+  },
+  "generate": "775 episodes.",
+  "swapped_answer": [
+    "775"
+  ]
+}
