@@ -164,6 +164,24 @@ class Prompts:
         return prompt + layout.docs, len(prompt)
 
 
+def name_pairs(known, rows, limit):
+    by_org = {}
+    for r in rows:
+        for a in {norm(x) for x in r["org_answer"]} - {""}:
+            by_org.setdefault(a, []).append(r)
+    pairs, used = [], set()
+    for a in known:
+        names = {norm(x) for x in a["sub_answer"]} - {""}
+        partners = sorted({b["id"]: b for n in names for b in by_org.get(n, [])
+                           if b["question"] != a["question"] and b["question"] not in used}.values(), key=lambda b: b["id"])
+        if partners:
+            pairs.append((a["id"], partners[0]["id"]))
+            used.add(partners[0]["question"])
+        if len(pairs) >= limit:
+            break
+    return pairs
+
+
 def work_list(known, unknown):
     jobs = []
     for i in range(max(len(known), len(unknown))):

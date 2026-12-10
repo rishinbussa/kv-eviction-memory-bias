@@ -79,6 +79,47 @@ def cause_table(df, thr=0.5):
     return pd.DataFrame(rows)
 
 
+def boot_diff(a, b, n=2000, seed=0):
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    if len(a) == 0 or len(b) == 0:
+        return np.nan, np.nan, np.nan
+    rng = np.random.default_rng(seed)
+    d = rng.choice(a, size=(n, len(a))).mean(axis=1) - rng.choice(b, size=(n, len(b))).mean(axis=1)
+    return float(a.mean() - b.mean()), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))
+
+
+def memory_table(df, thr=0.5):
+    rows = []
+    for m in methods_in(df):
+        for r in sorted(df.loc[df.method == m, "ratio"].unique()):
+            x = df[(df.method == m) & (df.ratio == r)]
+            for state, keep in (("evicted", x.surv < thr), ("kept", x.surv >= thr)):
+                k = x[keep & (x.cond == "known_org")]["follow"].astype(float)
+                u = x[keep & (x.cond == "unknown_org")]["follow"].astype(float)
+                diff, lo, hi = boot_diff(k, u)
+                rows.append(dict(method=m, ratio=r, answer=state, n_known=len(k), n_unknown=len(u),
+                                 acc_known=float(k.mean()) if len(k) else np.nan,
+                                 acc_unknown=float(u.mean()) if len(u) else np.nan, diff=diff, lo=lo, hi=hi))
+    return pd.DataFrame(rows)
+
+
+def rarity_table(df, pairs):
+    rows = []
+    for m in methods_in(df):
+        for r in sorted(df.loc[df.method == m, "ratio"].unique()):
+            x = df[(df.method == m) & (df.ratio == r)]
+            wrong = x[x.cond == "known_sub"].set_index("item")["surv"]
+            right = x[x.cond == "pair_org"].set_index("item")["surv"]
+            kept = [(right[b], wrong[a]) for a, b in pairs if a in wrong.index and b in right.index]
+            if not kept:
+                continue
+            d = np.array([p - q for p, q in kept])
+            mean, lo, hi = boot(d)
+            rows.append(dict(method=m, ratio=r, n_pairs=len(kept), surv_right=float(np.mean([p for p, _ in kept])),
+                             surv_wrong=float(np.mean([q for _, q in kept])), gap=mean, lo=lo, hi=hi))
+    return pd.DataFrame(rows)
+
+
 def layer_gap(df, method, ratio):
     sel = df[(df.method == method) & (df.ratio == ratio) & df.cond.isin(["known_org", "known_sub"])]
     sel = sel[sel.surv_layers.notna()]
@@ -201,12 +242,17 @@ def fig_conditions(df, method, path):
     plt.close(fig)
 
 
-def report(csv_path, out_dir, extra=None):
+def report(csv_path, out_dir, extra=None, pairs=None):
     _style()
     os.makedirs(out_dir, exist_ok=True)
     df = load(csv_path)
     rates, gaps, stale, causes = rate_table(df), gap_table(df), stale_table(df), cause_table(df)
-    for name, t in [("rates", rates), ("survival_gap", gaps), ("stale", stale), ("causes", causes)]:
+    memory = memory_table(df)
+    rarity = rarity_table(df, pairs) if pairs else pd.DataFrame()
+    tables = [("rates", rates), ("survival_gap", gaps), ("stale", stale), ("causes", causes), ("memory", memory)]
+    if len(rarity):
+        tables.append(("rarity", rarity))
+    for name, t in tables:
         t.to_csv(os.path.join(out_dir, f"{name}.csv"), index=False)
     ratios = sorted(r for r in df.ratio.unique() if r > 0)
     mid = 0.75 if 0.75 in ratios else ratios[len(ratios) // 2]
@@ -225,6 +271,7 @@ def report(csv_path, out_dir, extra=None):
     summary = dict(extra or {}, items=counts, mean_ctx_tokens=float(df.ctx_len.mean()), mid_ratio=mid,
                    stale=stale.round(4).to_dict("records"), survival_gap=gaps.round(4).to_dict("records"),
                    causes=causes.round(4).to_dict("records"), rates=rates.round(4).to_dict("records"),
+                   memory=memory.round(4).to_dict("records"), rarity=rarity.round(4).to_dict("records"),
                    layer_gap=layers, examples=ex[["question", "sub_answer", "org_answer", "pred", "surv"]].head(6).to_dict("records"))
     with open(os.path.join(out_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2, default=float)

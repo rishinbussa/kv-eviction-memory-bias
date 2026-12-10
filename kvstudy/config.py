@@ -18,6 +18,8 @@ class Config:
     chunk: int = 128
     max_new_tokens: int = 20
     max_passage_tokens: int = 800
+    rarity_pairs: int = 0
+    screen_from: str = ""
     seed: int = 0
 
     @classmethod

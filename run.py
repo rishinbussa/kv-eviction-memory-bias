@@ -3,7 +3,9 @@ import dataclasses
 import json
 import os
 import random
+import shutil
 import time
+from importlib.metadata import version
 
 import torch
 import transformers
@@ -11,6 +13,8 @@ from tqdm.auto import tqdm
 
 from kvstudy import data, engine
 from kvstudy.config import Config
+
+PACKAGES = ["torch", "transformers", "accelerate", "datasets", "numpy", "pandas", "matplotlib"]
 
 
 def self_check(model, tok, prompts, pool, row, cfg):
@@ -59,6 +63,9 @@ def main(config_path, out_root="results"):
 
     screen = random.Random(cfg.seed).sample(usable, min(cfg.n_screen, len(usable)))
     screen_path = os.path.join(out, "closed_book.json")
+    shared = os.path.join(out_root, cfg.screen_from, "closed_book.json") if cfg.screen_from else ""
+    if not os.path.exists(screen_path) and shared and os.path.exists(shared):
+        shutil.copy(shared, screen_path)
     if os.path.exists(screen_path):
         with open(screen_path) as f:
             preds = {int(k): v for k, v in json.load(f).items()}
@@ -72,8 +79,15 @@ def main(config_path, out_root="results"):
     print(f"Closed book: knows {len(known)} of {len(screen)} ({len(known) / len(screen):.0%})")
     known, unknown = known[:cfg.n_known], unknown[:cfg.n_unknown]
 
-    plans = {r["id"]: data.plan_item(r, pool, prompts, cfg.ctx_tokens, cfg.seed) for r in known + unknown}
-    jobs = data.work_list(known, unknown)
+    pairs = data.name_pairs(known, usable, cfg.rarity_pairs) if cfg.rarity_pairs else []
+    if pairs:
+        with open(os.path.join(out, "pairs.json"), "w") as f:
+            json.dump(pairs, f)
+        print(f"Rarity control: {len(pairs)} pairs where a swapped answer is another question's real answer")
+
+    partners = [by_id[b] for _, b in pairs]
+    plans = {r["id"]: data.plan_item(r, pool, prompts, cfg.ctx_tokens, cfg.seed) for r in known + unknown + partners}
+    jobs = data.work_list(known, unknown) + [(r["id"], "pair_org") for r in partners]
     ran = engine.run_jobs(model, tok, prompts, by_id, plans, jobs, cfg, os.path.join(out, "results.csv"), progress=tqdm)
 
     info_path = os.path.join(out, "run_info.json")
@@ -81,7 +95,8 @@ def main(config_path, out_root="results"):
     info.update(config=dataclasses.asdict(cfg), gpu=torch.cuda.get_device_name(0), torch=torch.__version__,
                 transformers=transformers.__version__, screened=len(screen),
                 known_rate=round(sum(data.has_answer(preds[r["id"]], r["org_answer"]) for r in screen) / len(screen), 4),
-                n_known=len(known), n_unknown=len(unknown), passages_run=info.get("passages_run", 0) + ran,
+                n_known=len(known), n_unknown=len(unknown), n_pairs=len(pairs), passages_run=info.get("passages_run", 0) + ran,
+                versions={p: version(p) for p in PACKAGES},
                 minutes=round(info.get("minutes", 0) + (time.time() - started) / 60, 1))
     with open(info_path, "w") as f:
         json.dump(info, f, indent=2)
