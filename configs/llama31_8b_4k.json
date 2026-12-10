@@ -7,6 +7,6 @@
   "n_unknown": 60,
   "methods": ["random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip"],
   "ratios": [0.5, 0.75, 0.9],
-  "rarity_pairs": 150,
+  "rarity_pairs": 100,
   "seed": 0
 }

@@ -88,10 +88,12 @@ def main(config_path, out_root="results"):
     partners = [by_id[b] for _, b in pairs]
     plans = {r["id"]: data.plan_item(r, pool, prompts, cfg.ctx_tokens, cfg.seed) for r in known + unknown + partners}
     jobs = data.work_list(known, unknown) + [(r["id"], "pair_org") for r in partners]
-    ran = engine.run_jobs(model, tok, prompts, by_id, plans, jobs, cfg, os.path.join(out, "results.csv"), progress=tqdm)
+    results_path = os.path.join(out, "results.csv")
+    fresh = not os.path.exists(results_path)
+    ran = engine.run_jobs(model, tok, prompts, by_id, plans, jobs, cfg, results_path, progress=tqdm)
 
     info_path = os.path.join(out, "run_info.json")
-    info = json.load(open(info_path)) if os.path.exists(info_path) else {}
+    info = json.load(open(info_path)) if os.path.exists(info_path) and not fresh else {}
     info.update(config=dataclasses.asdict(cfg), gpu=torch.cuda.get_device_name(0), torch=torch.__version__,
                 transformers=transformers.__version__, screened=len(screen),
                 known_rate=round(sum(data.has_answer(preds[r["id"]], r["org_answer"]) for r in screen) / len(screen), 4),
