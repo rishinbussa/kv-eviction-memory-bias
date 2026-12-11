@@ -17,6 +17,8 @@ def main(run_dir):
     print("Stale answers on swapped passages\n", stale.round(3).to_string(index=False), "\n")
     print("Answer survival, original vs swapped (paired)\n", gaps.round(3).to_string(index=False), "\n")
     print("Stale answers by cause\n", causes.round(3).to_string(index=False))
+    with open(os.path.join(run_dir, "report", "summary.json")) as f:
+        print("SUMMARY " + json.dumps(json.load(f), separators=(",", ":")))
 
 
 if __name__ == "__main__":
