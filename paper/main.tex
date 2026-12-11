@@ -43,7 +43,11 @@ Retrieval-augmented generation (RAG) exists to give a language model facts it di
 
 Once the tokens that carry an answer are evicted, the model can only fall back on what it memorized. For a fact the model already believes, this costs nothing visible. For a fact that contradicts the model, it produces a stale answer that looks fluent and confident. This raises a question we had not seen tested: does the eviction rule itself treat a fact differently depending on whether the model already agrees with it? Many scoring rules are built from the model's own attention, and attention is shaped by what the model expects. If eviction prefers expected tokens, compressed RAG systems would tend to lose exactly the documents they exist to deliver.
 
+Our research question is therefore: \emph{when an eviction rule compresses a retrieved passage, is a fact less likely to survive if it contradicts the model's parametric knowledge, and does that difference explain the rise in stale answers under compression?} We expected attention-based rules such as SnapKV to evict a swapped answer more often than the original answer, random eviction to show no difference, and the gap to account for most of the extra stale answers. We also expected counter-causal surprise \citep{gould2026back}, which keeps tokens that are hard to predict from the text after them, to close much of the gap.
+
 We test this directly. NQ-Swap \citep{longpre2021entity} pairs each Natural Questions passage with a copy in which the answer entity is replaced by another entity of the same type. We first ask each question closed book to find which answers the model already knows. Known questions are then read with the original passage, which agrees with memory, and with the swapped passage, which contradicts it, and unknown questions give a no-memory baseline. Every passage is padded with unrelated passages to 4k or 16k tokens, and the two versions of a question share the same distractors and the same position. We compress the context with seven rules, including two controls that cannot see content, and record for every layer and KV head whether a complete copy of the answer is still in the cache before the model answers.
+
+FINDINGS
 
 Our contributions are:
 \begin{itemize}
@@ -52,15 +56,17 @@ Our contributions are:
   \item CONTRIBFINDINGS
 \end{itemize}
 
-\section{Related work}
+\section{Literature review}
 
 \paragraph{KV-cache eviction.} StreamingLLM keeps a few initial ``sink'' tokens and a recent window \citep{xiao2024streaming}. H$_2$O keeps tokens with high accumulated attention \citep{zhang2023h2o}, and SnapKV scores the prompt with the attention of a short observation window at its end, pooled over neighboring positions \citep{li2024snapkv}. PyramidKV varies the budget across layers \citep{cai2024pyramidkv}. Key-norm eviction keeps keys with small $L_2$ norm, which tend to receive more attention \citep{devoto2024knorm}. KVzip scores entries by how much the model needs them to reconstruct the context, which makes the compressed cache independent of any later question \citep{kim2025kvzip}. Quest keeps the whole cache and loads only the pages that matter for the current query \citep{tang2024quest}. NVIDIA's kvpress library implements many of these rules behind one interface \citep{nvidia2024kvpress}. These methods are usually judged by task accuracy at a given compression ratio. We instead ask which facts they keep.
 
 \paragraph{Knowledge conflicts.} NQ-Swap introduced entity substitution to measure when models follow a passage over memory \citep{longpre2021entity}. Later work found that models can be receptive to coherent counter-memory evidence yet still lean on memory when evidence is mixed \citep{xie2024adaptive,chen2022rich}, and proposed prompting and decoding fixes that push models toward the context \citep{zhou2023context,shi2024trusting}. Position also matters, since evidence in the middle of a long context is used less reliably \citep{liu2024lost}. These studies treat the context as fully available. We study what happens when part of it has been removed by compression.
 
-\paragraph{Compression and faithfulness.} Recent audits report that KV compression and quantization can lower the faithfulness of RAG answers even when accuracy holds \citep{ai2026accuracy,asad2026faithfulness}, and counter-causal surprise scores cached tokens by how hard they are to predict from the tokens after them \citep{gould2026back}. Because a swapped fact is harder to predict from its surroundings, such a rule might keep it more often than an attention-based rule would. Our study connects the two lines by asking whether eviction rules lose counter-memory evidence more often than evidence the model agrees with.
+\paragraph{Compression and faithfulness.} Recent audits report that KV compression and quantization can lower the faithfulness of RAG answers even when accuracy holds \citep{ai2026accuracy,asad2026faithfulness}, and counter-causal surprise scores cached tokens by how hard they are to predict from the tokens after them \citep{gould2026back}. Because a swapped fact is harder to predict from its surroundings, such a rule might keep it more often than an attention-based rule would.
 
-\section{Method}
+\paragraph{The gap.} Work on eviction measures how much accuracy a rule keeps, and work on knowledge conflicts measures whether a model follows a passage that is fully present. Neither asks whether the rule that decides what stays in the cache is itself biased toward facts the model already holds, or how much of the stale-answer problem under compression comes from the cache rather than from the model. Our design borrows the paired passages of NQ-Swap and the setting of KVzip, in which a document's cache is built before any question is known, and we follow the kvpress implementations so that our rules match the ones in use.
+
+\section{Methodology}
 \label{sec:method}
 
 \subsection{Data and memory conditions}
@@ -76,6 +82,8 @@ Each known question is run twice: with the original passage (\emph{agrees}) and 
 \subsection{Compression protocol}
 
 We compress the context before the question is added, as when a document's cache is built once and reused across questions. The model reads the instruction and documents once. Each question-agnostic rule scores that same cache, and we evict 50, 75 or 90\% of the entries in every layer and KV head under the same per-head budget. The question and the chat suffix are then appended and the answer is decoded greedily from the compressed cache. Table~\ref{tab:methods} lists the rules.
+
+We chose the rules to cover the main ways current methods score a token. Random eviction and StreamingLLM never look at content, so a gap under either one would point to a flaw in our setup rather than a bias. Key norm uses the keys alone, SnapKV and KVzip use attention in two different ways, and counter-causal surprise is the only rule whose score depends directly on how predictable a token is, which is why we expected it to treat swapped facts differently. SnapKV with the question shows what a rule can do when it knows what will be asked.
 
 \begin{table}[t]
   \caption{Eviction rules. All rules keep the same number of entries per layer and KV head.}
@@ -107,22 +115,36 @@ For SnapKV we average the attention of the observation window over query heads i
 
 \paragraph{Answers.} We report accuracy (the response contains a gold answer for its passage), the stale-answer rate on swapped passages, and the split of stale answers into those whose swapped fact was evicted and those whose swapped fact survived but was ignored. To test whether memory hides evidence loss, we compare accuracy in the agree and no-memory conditions among answers that were evicted.
 
+\paragraph{Confidence.} The confidence of an answer is the geometric mean probability of its tokens. We compare accuracy and confidence on the same questions in the agree and contradict conditions with paired bootstrap intervals, and we compare the confidence of stale answers with that of answers that follow the passage.
+
 \subsection{Models and validation}
 
 We use Llama~3.1~8B Instruct \citep{grattafiori2024llama3} in bfloat16 as the primary model and Qwen3-8B \citep{yang2025qwen3} with thinking turned off as the second. Our proposal named Gemma~3~4B as the second model, with Qwen3-8B as the fallback if Gemma's attention layout caused problems. Five of every six Gemma~3 layers use a 1,024-token sliding window \citep{gemmateam2025gemma3}, so their caches hold only the last window and per-token eviction over the full context is not defined for them; we therefore used the fallback.
 
 Before each run the code checks itself on a real padded example. It rebuilds the attention output of three layers from our reconstructed queries and compares it with the model's own output, and it checks that a cache with nothing evicted gives the same answer as plain generation. In every run the rebuilt attention matched the model to within 1\% relative error and the cache with nothing evicted reproduced plain generation (Table~\ref{tab:runs}). All runs used Google Colab; Appendix~\ref{app:runs} lists hardware, sample sizes and run times.
 
-\section{Results}
+\subsection{Changes from the proposal}
+
+The study follows our proposal, with four changes. First, Qwen3-8B replaced Gemma~3~4B as the second model, for the reason above. Second, we added StreamingLLM and SnapKV with the question as reference points, and we ran counter-causal surprise in every setting instead of only if time allowed. Third, we reimplemented the rules following kvpress instead of calling its pipeline, so that one prefill serves every rule and the kept positions are available for the survival analysis. Fourth, we had planned to use A100 GPUs for the 16k runs, but none were available when we ran them, so every run used a single L4. To fit the time this left, the 16k run uses a subset of the Llama questions and the name-matched control was run for Llama at 4k only.
+
+\section{Experimental results and discussion}
 \label{sec:results}
 
 RESULTS
 
-\section{Discussion}
+\subsection{Error analysis and unexpected observations}
 
-DISCUSSION
+ERRORS
 
-\section{Conclusion}
+\subsection{Limitations}
+
+LIMITATIONS
+
+\subsection{What we would do differently}
+
+DIFFERENTLY
+
+\section{Conclusion and future work}
 
 CONCLUSION
 

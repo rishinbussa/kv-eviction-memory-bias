@@ -50,6 +50,14 @@ def pct(x, digits=0):
     return f"{100 * x:.{digits}f}"
 
 
+def signed(x, digits=0):
+    return f"${round(x, digits) + 0.0:+.{digits}f}$"
+
+
+def interval(lo, hi, digits=0):
+    return f"[{signed(lo, digits)}, {signed(hi, digits)}]"
+
+
 def fig_stale(runs, path):
     names = list(runs)
     fig, axes = plt.subplots(1, len(names), figsize=(5.5, 1.95), sharey=True)
@@ -232,6 +240,27 @@ def table_causes(runs, path, name="llama31_8b_4k"):
     open(path, "w").write("\n".join(lines) + "\n")
 
 
+def table_paired(runs, path, name="llama31_8b_4k", ratio=0.75):
+    s = runs[name]
+    if not s.get("paired"):
+        return False
+    lines = [r"\begin{tabular}{lrrrrrr}", r"\toprule",
+             r" & \multicolumn{3}{c}{Accuracy (\%)} & \multicolumn{3}{c}{Confidence (\%)} \\",
+             r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+             r"Rule & Agrees & Contradicts & Gap [95\% CI] & Agrees & Contradicts & Gap [95\% CI] \\", r"\midrule"]
+    for m in ["full"] + ORDER:
+        x = one(s, "paired", method=m, ratio=0.0 if m == "full" else ratio)
+        if not x:
+            continue
+        lines.append(rf"{NAMES[m]} & {pct(x['acc_org'])} & {pct(x['acc_sub'])} & "
+                     rf"{signed(100 * x['acc_diff'])} {interval(100 * x['acc_lo'], 100 * x['acc_hi'])} & "
+                     rf"{pct(x['conf_org'])} & {pct(x['conf_sub'])} & "
+                     rf"{signed(100 * x['conf_diff'])} {interval(100 * x['conf_lo'], 100 * x['conf_hi'])} \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    open(path, "w").write("\n".join(lines) + "\n")
+    return True
+
+
 def table_rarity(runs, path, name="llama31_8b_4k"):
     s = runs[name]
     if not s.get("rarity"):
@@ -244,7 +273,7 @@ def table_rarity(runs, path, name="llama31_8b_4k"):
             if not x:
                 continue
             lines.append(rf"{NAMES[m] if r == 0.5 else ''} & {int(100 * r)}\% & {pct(x['surv_right'], 1)} & {pct(x['surv_wrong'], 1)} & "
-                         rf"{100 * x['gap']:+.1f} [{100 * x['lo']:+.1f}, {100 * x['hi']:+.1f}] \\")
+                         rf"{signed(100 * x['gap'], 1)} {interval(100 * x['lo'], 100 * x['hi'], 1)} \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     open(path, "w").write("\n".join(lines) + "\n")
     return True
@@ -295,8 +324,8 @@ def numbers(runs, path):
                     out[f"{t}Stale{mm}{rr}"] = pct(x["stale"]) + "\\%"
                 g = one(s, "survival_gap", method=m, ratio=r)
                 if g:
-                    out[f"{t}Gap{mm}{rr}"] = f"{100 * g['gap']:+.1f}"
-                    out[f"{t}GapCI{mm}{rr}"] = f"[{100 * g['lo']:+.1f}, {100 * g['hi']:+.1f}]"
+                    out[f"{t}Gap{mm}{rr}"] = signed(100 * g["gap"], 1)
+                    out[f"{t}GapCI{mm}{rr}"] = interval(100 * g["lo"], 100 * g["hi"], 1)
                 mem = one(s, "memory", method=m, ratio=r, answer="evicted")
                 if mem and mem["n_known"] and mem["n_unknown"]:
                     out[f"{t}MemKnown{mm}{rr}"] = pct(mem["acc_known"]) + "\\%"
@@ -314,6 +343,16 @@ def numbers(runs, path):
             n, ev = sum(c["stale_n"] for c in cs), sum(c["stale_evicted"] for c in cs)
             if n:
                 out[f"{t}CauseShareAll{rr}"] = pct(ev / n) + "\\%"
+        for m in ["full"] + ORDER:
+            mm = {"full": "Full", "random": "Random", "streaming": "Streaming", "knorm": "Knorm", "snapkv": "Snap",
+                  "snapkv_q": "SnapQ", "kvzip": "Kvzip", "ccs": "Ccs"}[m]
+            for r in ((0.0,) if m == "full" else (0.5, 0.75, 0.9)):
+                rr = {0.0: "", 0.5: "Fifty", 0.75: "SeventyFive", 0.9: "Ninety"}[r]
+                c = one(s, "confidence", method=m, ratio=r)
+                if c and c["n_stale"] and c["n_follow"]:
+                    out[f"{t}ConfStale{mm}{rr}"] = pct(c["conf_stale"]) + "\\%"
+                    out[f"{t}ConfFollow{mm}{rr}"] = pct(c["conf_follow"]) + "\\%"
+                    out[f"{t}ConfGapCI{mm}{rr}"] = interval(100 * c["lo"], 100 * c["hi"])
         rar = s.get("rarity") or []
         if rar:
             out[f"{t}RaritySig"] = str(sum(1 for x in rar if x["lo"] > 0 or x["hi"] < 0))
@@ -343,6 +382,7 @@ def main():
     table_accuracy(runs, os.path.join(tables, "accuracy.tex"))
     table_causes(runs, os.path.join(tables, "causes.tex"))
     table_rarity(runs, os.path.join(tables, "rarity.tex"))
+    table_paired(runs, os.path.join(tables, "paired.tex"))
     table_runs(runs, os.path.join(tables, "runs.tex"))
     out = numbers(runs, os.path.join(HERE, "numbers.tex"))
     print(f"{len(runs)} runs, {len(out)} numbers")

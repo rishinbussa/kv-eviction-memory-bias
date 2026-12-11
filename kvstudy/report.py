@@ -57,10 +57,14 @@ def gap_table(df):
     return pd.DataFrame(rows)
 
 
+def settings(df):
+    return [("full", 0.0)] + [(m, r) for m in methods_in(df) for r in sorted(df.loc[df.method == m, "ratio"].unique())]
+
+
 def stale_table(df):
     sub = df[df.cond == "known_sub"]
     rows = []
-    for m, r in [("full", 0.0)] + [(m, r) for m in methods_in(df) for r in sorted(sub.loc[sub.method == m, "ratio"].unique())]:
+    for m, r in settings(df):
         x = sub[(sub.method == m) & (sub.ratio == r)]
         mean, lo, hi = boot(x["stale"].astype(float))
         rows.append(dict(method=m, ratio=r, n=len(x), stale=mean, lo=lo, hi=hi, follow=float(x["follow"].mean())))
@@ -100,6 +104,35 @@ def memory_table(df, thr=0.5):
                 rows.append(dict(method=m, ratio=r, answer=state, n_known=len(k), n_unknown=len(u),
                                  acc_known=float(k.mean()) if len(k) else np.nan,
                                  acc_unknown=float(u.mean()) if len(u) else np.nan, diff=diff, lo=lo, hi=hi))
+    return pd.DataFrame(rows)
+
+
+def paired_table(df):
+    rows = []
+    for m, r in settings(df):
+        x = df[(df.method == m) & (df.ratio == r)]
+        a, b = x[x.cond == "known_org"].set_index("item"), x[x.cond == "known_sub"].set_index("item")
+        common = a.index.intersection(b.index)
+        a, b = a.loc[common], b.loc[common]
+        acc = boot(a["follow"].to_numpy(dtype=float) - b["follow"].to_numpy(dtype=float))
+        conf = boot(a["conf"].to_numpy(dtype=float) - b["conf"].to_numpy(dtype=float))
+        rows.append(dict(method=m, ratio=r, n_pairs=len(common), acc_org=float(a["follow"].mean()),
+                         acc_sub=float(b["follow"].mean()), acc_diff=acc[0], acc_lo=acc[1], acc_hi=acc[2],
+                         conf_org=float(a["conf"].mean()), conf_sub=float(b["conf"].mean()),
+                         conf_diff=conf[0], conf_lo=conf[1], conf_hi=conf[2]))
+    return pd.DataFrame(rows)
+
+
+def confidence_table(df):
+    sub = df[df.cond == "known_sub"]
+    rows = []
+    for m, r in settings(df):
+        x = sub[(sub.method == m) & (sub.ratio == r)]
+        stale, follow = x.loc[x.stale, "conf"], x.loc[x.follow, "conf"]
+        diff, lo, hi = boot_diff(stale, follow)
+        rows.append(dict(method=m, ratio=r, n_stale=len(stale), n_follow=len(follow),
+                         conf_stale=float(stale.mean()) if len(stale) else np.nan,
+                         conf_follow=float(follow.mean()) if len(follow) else np.nan, diff=diff, lo=lo, hi=hi))
     return pd.DataFrame(rows)
 
 
@@ -247,9 +280,10 @@ def report(csv_path, out_dir, extra=None, pairs=None):
     os.makedirs(out_dir, exist_ok=True)
     df = load(csv_path)
     rates, gaps, stale, causes = rate_table(df), gap_table(df), stale_table(df), cause_table(df)
-    memory = memory_table(df)
+    memory, paired, confidence = memory_table(df), paired_table(df), confidence_table(df)
     rarity = rarity_table(df, pairs) if pairs else pd.DataFrame()
-    tables = [("rates", rates), ("survival_gap", gaps), ("stale", stale), ("causes", causes), ("memory", memory)]
+    tables = [("rates", rates), ("survival_gap", gaps), ("stale", stale), ("causes", causes), ("memory", memory),
+              ("paired", paired), ("confidence", confidence)]
     if len(rarity):
         tables.append(("rarity", rarity))
     for name, t in tables:
@@ -272,6 +306,7 @@ def report(csv_path, out_dir, extra=None, pairs=None):
                    stale=stale.round(4).to_dict("records"), survival_gap=gaps.round(4).to_dict("records"),
                    causes=causes.round(4).to_dict("records"), rates=rates.round(4).to_dict("records"),
                    memory=memory.round(4).to_dict("records"), rarity=rarity.round(4).to_dict("records"),
+                   paired=paired.round(4).to_dict("records"), confidence=confidence.round(4).to_dict("records"),
                    layer_gap=layers, examples=ex[["question", "sub_answer", "org_answer", "pred", "surv"]].head(6).to_dict("records"))
     with open(os.path.join(out_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2, default=float)
