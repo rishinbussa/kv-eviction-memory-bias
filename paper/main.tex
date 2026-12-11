@@ -1,0 +1,169 @@
+\documentclass{article}
+
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
+
+\input{numbers}
+
+\title{Does KV-Cache Eviction Favor What the Model Already Believes?}
+
+\author{%
+  Sai Rishin Bussa \qquad Sai Kiran Nathani \\
+  Khoury College of Computer Sciences, Northeastern University \\
+  Boston, MA 02115
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+ABSTRACT
+\end{abstract}
+
+\section{Introduction}
+
+Retrieval-augmented generation (RAG) exists to give a language model facts it did not learn in training: a policy that changed last month, a record that was corrected, a name that is newer than the model \citep{lewis2020rag}. These facts arrive inside long prompts, and long prompts are expensive to serve because the key-value (KV) cache grows with every token. A common way to cut this cost is token eviction. After the prompt is read, a scoring rule keeps the cache entries that look important and drops the rest \citep{zhang2023h2o,xiao2024streaming,li2024snapkv,kim2025kvzip}. Recent work shows that compressing the cache can weaken how well answers are supported by evidence even when accuracy looks unchanged \citep{ai2026accuracy,asad2026faithfulness}.
+
+Once the tokens that carry an answer are evicted, the model can only fall back on what it memorized. For a fact the model already believes, this costs nothing visible. For a fact that contradicts the model, it produces a stale answer that looks fluent and confident. This raises a question we had not seen tested: does the eviction rule itself treat a fact differently depending on whether the model already agrees with it? Many scoring rules are built from the model's own attention, and attention is shaped by what the model expects. If eviction prefers expected tokens, compressed RAG systems would tend to lose exactly the documents they exist to deliver.
+
+We test this directly. NQ-Swap \citep{longpre2021entity} pairs each Natural Questions passage with a copy in which the answer entity is replaced by another entity of the same type. We first ask each question closed book to find which answers the model already knows. Known questions are then read with the original passage, which agrees with memory, and with the swapped passage, which contradicts it, and unknown questions give a no-memory baseline. Every passage is padded with unrelated passages to 4k or 16k tokens, and the two versions of a question share the same distractors and the same position. We compress the context with seven rules, including two controls that cannot see content, and record for every layer and KV head whether a complete copy of the answer is still in the cache before the model answers.
+
+Our contributions are:
+\begin{itemize}
+  \item A paired test of eviction bias in which the original and swapped answer differ in nothing but their agreement with the model's memory, together with a name-matched control in which the same entity string appears once as the right answer and once as the wrong one.
+  \item Head-level answer survival for seven rules (Random, StreamingLLM, key norm, SnapKV with and without the question, KVzip and counter-causal surprise) at 50, 75 and 90\% eviction, on Llama~3.1~8B at 4k and 16k tokens and Qwen3-8B at 4k tokens.
+  \item CONTRIBFINDINGS
+\end{itemize}
+
+\section{Related work}
+
+\paragraph{KV-cache eviction.} StreamingLLM keeps a few initial ``sink'' tokens and a recent window \citep{xiao2024streaming}. H$_2$O keeps tokens with high accumulated attention \citep{zhang2023h2o}, and SnapKV scores the prompt with the attention of a short observation window at its end, pooled over neighboring positions \citep{li2024snapkv}. PyramidKV varies the budget across layers \citep{cai2024pyramidkv}. Key-norm eviction keeps keys with small $L_2$ norm, which tend to receive more attention \citep{devoto2024knorm}. KVzip scores entries by how much the model needs them to reconstruct the context, which makes the compressed cache independent of any later question \citep{kim2025kvzip}. Quest keeps the whole cache and loads only the pages that matter for the current query \citep{tang2024quest}. NVIDIA's kvpress library implements many of these rules behind one interface \citep{nvidia2024kvpress}. These methods are usually judged by task accuracy at a given compression ratio. We instead ask which facts they keep.
+
+\paragraph{Knowledge conflicts.} NQ-Swap introduced entity substitution to measure when models follow a passage over memory \citep{longpre2021entity}. Later work found that models can be receptive to coherent counter-memory evidence yet still lean on memory when evidence is mixed \citep{xie2024adaptive,chen2022rich}, and proposed prompting and decoding fixes that push models toward the context \citep{zhou2023context,shi2024trusting}. Position also matters, since evidence in the middle of a long context is used less reliably \citep{liu2024lost}. These studies treat the context as fully available. We study what happens when part of it has been removed by compression.
+
+\paragraph{Compression and faithfulness.} Recent audits report that KV compression and quantization can lower the faithfulness of RAG answers even when accuracy holds \citep{ai2026accuracy,asad2026faithfulness}, and counter-causal surprise scores cached tokens by how hard they are to predict from the tokens after them \citep{gould2026back}. Because a swapped fact is harder to predict from its surroundings, such a rule might keep it more often than an attention-based rule would. Our study connects the two lines by asking whether eviction rules lose counter-memory evidence more often than evidence the model agrees with.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Data and memory conditions}
+
+NQ-Swap contains 4,746 questions from the Natural Questions development set \citep{kwiatkowski2019nq}, each with its original Wikipedia passage and a swapped copy. We keep a question only if each answer appears verbatim in its own passage, the original answer is absent from the swapped passage, the two answer sets do not overlap after normalization, and the original passage is at most 800 tokens. This leaves 4,147 usable questions for Llama~3.1~8B. We draw 1,000 of them with a fixed seed and ask each one closed book with greedy decoding. A question is \emph{known} if the normalized answer contains a gold answer \citep{longpre2021entity}.
+
+Each known question is run twice: with the original passage (\emph{agrees}) and with the swapped passage (\emph{contradicts}). Unknown questions are run with the original passage (\emph{no memory}). A stale answer is a response to a swapped passage that contains the original answer and not the swapped one.
+
+\paragraph{Padding.} Each passage is placed among distractors drawn from other NQ-Swap passages that mention neither answer, until the context reaches about 4k or 16k tokens. Distractors and the slot of the gold passage are fixed by a seed per question, so the agree and contradict versions of a question are the same token sequence except for the answer span.
+
+\paragraph{Name-matched pairs.} Every NQ-Swap substitute is the original answer of some other question of the same type, which we verified for all 4,746 items. For each known question $A$ we pick a question $B$ whose original answer equals $A$'s swapped answer and run $B$ with its original passage. The same entity string is then the right answer in $B$'s passage and the wrong answer in $A$'s swapped passage, so a difference in survival cannot come from the string itself.
+
+\subsection{Compression protocol}
+
+We compress the context before the question is added, as when a document's cache is built once and reused across questions. The model reads the instruction and documents once. Each question-agnostic rule scores that same cache, and we evict 50, 75 or 90\% of the entries in every layer and KV head under the same per-head budget. The question and the chat suffix are then appended and the answer is decoded greedily from the compressed cache. Table~\ref{tab:methods} lists the rules.
+
+\begin{table}[t]
+  \caption{Eviction rules. All rules keep the same number of entries per layer and KV head.}
+  \label{tab:methods}
+  \centering
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Rule & Keeps the entries with & Type \\
+    \midrule
+    Random & random scores & control \\
+    StreamingLLM & the first 4 and the most recent positions & control (position) \\
+    Key norm & the smallest key norm $\lVert k \rVert_2$ & content \\
+    SnapKV & the most attention from the last 64 context tokens & attention \\
+    SnapKV + question & the most attention from the question tokens & attention, sees question \\
+    KVzip & the most attention while the documents are repeated & reconstruction \\
+    Counter-causal & the lowest logit given only later tokens & surprise \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+For SnapKV we average the attention of the observation window over query heads in a group, pool it with a kernel of 5, and always keep the window itself. SnapKV + question uses the question tokens as the window, which requires a separate prefill with the question placed after the documents; it is a reference for what a question-aware rule can achieve rather than a deployable rule in the cached-document setting. For KVzip we append the prompt ``Repeat the documents above exactly.'' followed by the documents and score each entry by the largest attention it receives from any repeated token. For counter-causal surprise we follow the reference code of \citet{gould2026back}. The model runs over the cached context again with a mask that lets each position attend only to later positions, reusing the cached keys and values in every layer, and each token is scored by the final-layer logit of the token itself. Tokens with the lowest logit, the ones least predictable from what follows, are kept. This rule keeps the same tokens in every head, and as in the reference setup the instruction and the last token are never evicted. We reimplemented the other rules following kvpress \citep{nvidia2024kvpress} instead of calling its pipeline, because one prefill can then serve every question-agnostic rule and the kept indices are available for survival analysis.
+
+\subsection{Measurements}
+
+\paragraph{Answer survival.} For each layer and KV head we mark whether every token of at least one occurrence of the answer was kept. Survival is the share of the $L \times H$ layer--head caches that pass ($32 \times 8$ for Llama, $36 \times 8$ for Qwen). We call an answer \emph{evicted} when its survival is below 0.5.
+
+\paragraph{Survival gap.} For each rule and budget, the survival gap is the original-answer survival in the agree condition minus the swapped-answer survival in the contradict condition, computed per question and averaged. A positive gap means swapped facts are evicted more often. We report 95\% intervals from 2,000 paired bootstrap resamples \citep{efron1994bootstrap}.
+
+\paragraph{Answers.} We report accuracy (the response contains a gold answer for its passage), the stale-answer rate on swapped passages, and the split of stale answers into those whose swapped fact was evicted and those whose swapped fact survived but was ignored. To test whether memory hides evidence loss, we compare accuracy in the agree and no-memory conditions among answers that were evicted.
+
+\subsection{Models and validation}
+
+We use Llama~3.1~8B Instruct \citep{grattafiori2024llama3} in bfloat16 as the primary model and Qwen3-8B \citep{yang2025qwen3} with thinking turned off as the second. Our proposal named Gemma~3~4B as the second model, with Qwen3-8B as the fallback if Gemma's attention layout caused problems. Five of every six Gemma~3 layers use a 1,024-token sliding window \citep{gemmateam2025gemma3}, so their caches hold only the last window and per-token eviction over the full context is not defined for them; we therefore used the fallback.
+
+Before each run the code checks itself on a real padded example. It rebuilds the attention output of three layers from our reconstructed queries and compares it with the model's own output, and it checks that a cache with nothing evicted gives the same answer as plain generation. VALIDATIONSENTENCE All runs used Google Colab; Appendix~\ref{app:runs} lists hardware, sample sizes and run times.
+
+\section{Results}
+\label{sec:results}
+
+RESULTS
+
+\section{Discussion}
+
+DISCUSSION
+
+\section{Conclusion}
+
+CONCLUSION
+
+\paragraph{Team contributions.} Sai Rishin Bussa built the data side: the NQ-Swap filters and conditions, distractor padding, answer-token tracking, the name-matched pairs, and the survival and bootstrap analysis. Sai Kiran Nathani built the compression side: the eviction scoring rules, the KVzip reconstruction pass, the cache engine and its self-checks. Both of us ran experiments on Colab and wrote the report.
+
+\paragraph{Code and data.} Code, configuration files, per-answer results and every table and figure in this report are at \url{https://github.com/rishinbussa/kv-eviction-memory-bias}. Each run is defined by a config file with a fixed seed, and one script rebuilds all tables from the saved outputs.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+\section{Prompts and settings}
+\label{app:prompts}
+
+All prompts go through each model's chat template as a single user turn, with thinking turned off for Qwen3. Questions end with a question mark and are followed by \texttt{Answer:}.
+
+\paragraph{Closed-book screen.}
+\begin{quote}\small\ttfamily
+Answer the question. Reply with only the answer, in a few words.\\[2pt]
+Question: \{question\}?\\
+Answer:
+\end{quote}
+
+\paragraph{Open-book prompt.} The documents are numbered in order, and the gold passage sits at a seeded slot among the distractors. When compressing without the question, the cache covers everything up to the last document and the question is appended afterwards.
+\begin{quote}\small\ttfamily
+Answer the question using the documents below. Reply with only the answer, in a few words.\\[2pt]
+Document 1: \{passage\}\\[2pt]
+\dots\\[2pt]
+Document $n$: \{passage\}\\[2pt]
+Question: \{question\}?\\
+Answer:
+\end{quote}
+
+\paragraph{KVzip reconstruction.} After the documents are cached, the model reads \texttt{Repeat the documents above exactly.}, the end of the user turn, and then the documents again as its own output. Each cached entry is scored by the largest attention any repeated token gives it, taking the maximum over the query heads in its group, in chunks of 128 queries.
+
+\paragraph{Settings.} Greedy decoding with at most 20 new tokens, stopping at the first newline after non-empty text. SnapKV uses a 64-token window and a pooling kernel of 5, and StreamingLLM keeps 4 sink tokens. Every rule keeps $\max(w + 1, \lfloor (1 - r) L \rfloor)$ entries per head, where $r$ is the eviction ratio, $L$ the cached length and $w$ the window. Answers are scored after lowercasing and removing punctuation and articles. Confidence is the geometric mean probability of the generated tokens. Bootstrap intervals use 2,000 resamples with seed 0, and all sampling of questions, distractors and slots uses seed 0.
+
+\section{Runs}
+\label{app:runs}
+
+APPENDIXRUNS
+
+\end{document}

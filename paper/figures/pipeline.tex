@@ -1,0 +1,23 @@
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!55, rounded corners=2pt, fill=#1, align=center, inner sep=3pt, minimum height=1.25cm, text width=2.45cm},
+  box/.default={black!3},
+  arr/.style={-{Stealth[length=4pt]}, black!65, line width=0.6pt},
+  node distance=0.3cm
+]
+\node[box] (data) {\textbf{NQ-Swap pair}\\original and swapped passage, one answer apart};
+\node[box, right=of data] (screen) {\textbf{Closed book first}\\split known from unknown questions};
+\node[box, right=of screen] (pad) {\textbf{Pad to 4k / 16k}\\same distractors and slot for both versions};
+\node[box, right=of pad] (rules) {\textbf{Read once, score}\\seven eviction rules on the same cache};
+\node[box, below=0.55cm of rules] (evict) {\textbf{Evict 50, 75, 90\%}\\in every layer and KV head};
+\node[box, left=of evict] (surv) {\textbf{Answer survival}\\complete copy in each of $L \times H$ caches};
+\node[box, left=of surv] (decode) {\textbf{Decode}\\from the compressed cache};
+\node[box=blue!6, left=of decode] (metrics) {\textbf{Measure}\\survival gap, stale answers, cause of each};
+\draw[arr] (data) -- (screen);
+\draw[arr] (screen) -- (pad);
+\draw[arr] (pad) -- (rules);
+\draw[arr] (rules) -- (evict);
+\draw[arr] (evict) -- (surv);
+\draw[arr] (surv) -- (decode);
+\draw[arr] (decode) -- (metrics);
+\end{tikzpicture}
