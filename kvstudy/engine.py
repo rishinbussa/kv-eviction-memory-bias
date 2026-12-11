@@ -37,6 +37,13 @@ def layer_kv(cache, i):
     return cache.key_cache[i], cache.value_cache[i]
 
 
+def set_layer_kv(cache, i, k, v):
+    if hasattr(cache, "layers"):
+        cache.layers[i].keys, cache.layers[i].values = k, v
+    else:
+        cache.key_cache[i], cache.value_cache[i] = k, v
+
+
 def n_layers(model):
     return len(model.model.layers)
 
@@ -154,11 +161,11 @@ def _scores(model, prompts, layout, methods, cfg, seed):
         s[-1] = float("inf")
         scores["ccs"] = [s.view(1, 1, L).expand(1, kv[0][0].shape[1], L)] * n_layers(model)
     if "kvzip" in methods:
-        scores["kvzip"] = _kvzip_scores(model, prompts, layout, cache, cfg)
+        scores["kvzip"] = _kvzip_scores(model, prompts, layout, cache, kv, cfg)
     return kv, scores
 
 
-def _kvzip_scores(model, prompts, layout, cache, cfg):
+def _kvzip_scores(model, prompts, layout, cache, kv, cfg):
     L = len(layout.context)
     rec, n_prompt = prompts.reconstruction(layout)
     scores, hooks = {}, []
@@ -166,6 +173,7 @@ def _kvzip_scores(model, prompts, layout, cache, cfg):
         def score(mod, args, kwargs, output, li=li):
             h = _hidden(args, kwargs)[:, n_prompt:]
             scores[li] = scoring.kvzip(model, li, h, layer_kv(cache, li)[0], L, L + n_prompt, cfg.chunk)
+            set_layer_kv(cache, li, *kv[li])
         hooks.append(layer.self_attn.register_forward_hook(score, with_kwargs=True))
     pos = torch.arange(L, L + len(rec), device=model.device).unsqueeze(0)
     try:
@@ -176,19 +184,30 @@ def _kvzip_scores(model, prompts, layout, cache, cfg):
     return [scores[li] for li in range(n_layers(model))]
 
 
+def _batch_size(kv, n_keep, n_methods):
+    if not torch.cuda.is_available():
+        return n_methods
+    free, _ = torch.cuda.mem_get_info()
+    per_seq = n_keep * sum(2 * k.shape[1] * k.shape[3] * k.element_size() for k, _ in kv)
+    return max(1, min(n_methods, int(0.5 * free // per_seq)))
+
+
 def _evict_and_answer(model, dec, kv, scores, methods, layout, ratios, floor):
     L, out = len(layout.context), []
     for r in ratios:
         n_keep = max(floor, int(L * (1 - r)))
         idx = {m: [keep_indices(s, n_keep) for s in scores[m]] for m in methods}
-        survs = [survival(idx[m], L, layout.answer) for m in methods]
-        cache = new_cache(model.config)
-        for li, (k, v) in enumerate(kv):
-            parts = [gather(k, v, idx[m][li]) for m in methods]
-            cache.update(torch.cat([p[0] for p in parts]), torch.cat([p[1] for p in parts]), li)
-        texts, conf = dec.run(cache, layout.tail, L, len(methods))
-        del cache
-        out += [_row(m, r, t, c, s, L) for m, s, t, c in zip(methods, survs, texts, conf)]
+        survs = {m: survival(idx[m], L, layout.answer) for m in methods}
+        size = _batch_size(kv, n_keep, len(methods))
+        for start in range(0, len(methods), size):
+            group = methods[start:start + size]
+            cache = new_cache(model.config)
+            for li, (k, v) in enumerate(kv):
+                parts = [gather(k, v, idx[m][li]) for m in group]
+                cache.update(torch.cat([p[0] for p in parts]), torch.cat([p[1] for p in parts]), li)
+            texts, conf = dec.run(cache, layout.tail, L, len(group))
+            del cache
+            out += [_row(m, r, t, c, survs[m], L) for m, t, c in zip(group, texts, conf)]
     return out
 
 
@@ -198,9 +217,11 @@ def run_condition(model, dec, prompts, segs, question, cfg, seed):
     layout = prompts.layout(segs, question, query_aware=False)
     kv, scores = _scores(model, prompts, layout, plain, cfg, seed)
     out = _evict_and_answer(model, dec, kv, scores, plain, layout, cfg.ratios, cfg.window + 1) if plain else []
-    texts, conf = dec.run(build_cache(model, [kv]), layout.tail, len(layout.context), 1)
-    out.append(_row("full", 0.0, texts[0], conf[0], (1.0, 1.0, None), len(layout.context)))
+    cache = build_cache(model, [kv])
     del kv, scores
+    texts, conf = dec.run(cache, layout.tail, len(layout.context), 1)
+    del cache
+    out.append(_row("full", 0.0, texts[0], conf[0], (1.0, 1.0, None), len(layout.context)))
     if "snapkv_q" in cfg.methods:
         layout = prompts.layout(segs, question, query_aware=True)
         L, w = len(layout.context), layout.window

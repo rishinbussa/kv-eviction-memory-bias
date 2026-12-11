@@ -53,7 +53,7 @@ def kvzip(model, li, h, keys, L, start, chunk):
     return best.view(1, keys.shape[1], -1, L).amax(dim=2)
 
 
-def counter_causal(model, ids, kv, chunk=1024):
+def counter_causal(model, ids, kv, chunk=512):
     x = torch.tensor([ids], device=model.device)
     L = len(ids)
     pos = torch.arange(L, device=model.device)
