@@ -111,7 +111,7 @@ For SnapKV we average the attention of the observation window over query heads i
 
 We use Llama~3.1~8B Instruct \citep{grattafiori2024llama3} in bfloat16 as the primary model and Qwen3-8B \citep{yang2025qwen3} with thinking turned off as the second. Our proposal named Gemma~3~4B as the second model, with Qwen3-8B as the fallback if Gemma's attention layout caused problems. Five of every six Gemma~3 layers use a 1,024-token sliding window \citep{gemmateam2025gemma3}, so their caches hold only the last window and per-token eviction over the full context is not defined for them; we therefore used the fallback.
 
-Before each run the code checks itself on a real padded example. It rebuilds the attention output of three layers from our reconstructed queries and compares it with the model's own output, and it checks that a cache with nothing evicted gives the same answer as plain generation. VALIDATIONSENTENCE All runs used Google Colab; Appendix~\ref{app:runs} lists hardware, sample sizes and run times.
+Before each run the code checks itself on a real padded example. It rebuilds the attention output of three layers from our reconstructed queries and compares it with the model's own output, and it checks that a cache with nothing evicted gives the same answer as plain generation. In every run the rebuilt attention matched the model to within 1\% relative error and the cache with nothing evicted reproduced plain generation (Table~\ref{tab:runs}). All runs used Google Colab; Appendix~\ref{app:runs} lists hardware, sample sizes and run times.
 
 \section{Results}
 \label{sec:results}
@@ -164,6 +164,14 @@ Answer:
 \section{Runs}
 \label{app:runs}
 
-APPENDIXRUNS
+Table~\ref{tab:runs} lists the three runs. Each run screens the same 1,000 sampled questions closed book, so the 16k run reuses the Llama screen and its questions are the first 40 known and 15 unknown questions of the 4k run, which allows a paired comparison across lengths. The Qwen run screens with Qwen itself. Runs on different GPUs can differ slightly because bfloat16 kernels are not identical across hardware, which is why every number in this report comes from a single run per setting.
+
+\begin{table}[h]
+  \caption{Runs and self-checks. The attention check compares our rebuilt attention output with the model's own on three layers of a real padded example.}
+  \label{tab:runs}
+  \centering
+  \small
+  \input{tables/runs}
+\end{table}
 
 \end{document}
