@@ -333,7 +333,7 @@ def table_runs(runs, path):
     row("Known in closed-book screen", lambda s: f"{100 * s['known_rate']:.1f}\\%")
     row("Known / unknown questions", lambda s: f"{s['n_known']} / {s['n_unknown']}")
     row("Rarity pairs", lambda s: str(s.get("n_pairs", 0)))
-    row("Passages run", lambda s: f"{s.get('passages_run', 0):,}")
+    row("Passages run", lambda s: f"{sum(s.get('items', {}).values()):,}")
     row("Runtime (min)", lambda s: f"{s.get('minutes', 0):.0f}")
     row("Attention rebuild error", lambda s: f"{s['checks']['attention_rebuild_error']:.4f}" if "checks" in s else "--")
     row("Full cache matches generate()", lambda s: "yes" if s.get("checks", {}).get("split_decoding_matches_generate") else "no")
@@ -350,7 +350,7 @@ def numbers(runs, path):
         out[f"{t}Unknown"] = str(s["n_unknown"])
         out[f"{t}KnownRate"] = f"{100 * s['known_rate']:.0f}\\%"
         out[f"{t}Ctx"] = f"{s['mean_ctx_tokens']:,.0f}"
-        out[f"{t}Passages"] = f"{s.get('passages_run', 0):,}"
+        out[f"{t}Passages"] = f"{sum(s.get('items', {}).values()):,}"
         out[f"{t}Answers"] = f"{int(s.get('n_answers', 0)):,}"
         out[f"{t}Minutes"] = f"{s.get('minutes', 0):.0f}"
         out[f"{t}AttnErr"] = f"{s['checks']['attention_rebuild_error']:.3f}" if "checks" in s else "--"
