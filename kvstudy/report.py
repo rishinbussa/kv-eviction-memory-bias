@@ -148,6 +148,17 @@ def position_table(df, parts=3):
     return pd.DataFrame(rows)
 
 
+def reach_table(df, edges=(0.0, 0.25, 0.5, 1.01)):
+    x = df[(df.cond == "unknown_org") & (df.method != "full")].copy()
+    x["bin"] = pd.cut(x.surv, list(edges), right=False, labels=False)
+    rows = []
+    for (m, b), g in x.groupby(["method", "bin"]):
+        mean, lo, hi = boot(g.follow.astype(float))
+        rows.append(dict(method=m, bin=int(b), lo_edge=edges[int(b)], hi_edge=min(edges[int(b) + 1], 1.0), n=len(g),
+                         acc=mean, acc_lo=lo, acc_hi=hi))
+    return pd.DataFrame(rows)
+
+
 def rarity_table(df, pairs):
     rows = []
     for m in methods_in(df):
@@ -293,10 +304,10 @@ def report(csv_path, out_dir, extra=None, pairs=None):
     df = load(csv_path)
     rates, gaps, stale, causes = rate_table(df), gap_table(df), stale_table(df), cause_table(df)
     memory, paired, confidence = memory_table(df), paired_table(df), confidence_table(df)
-    position = position_table(df)
+    position, reach = position_table(df), reach_table(df)
     rarity = rarity_table(df, pairs) if pairs else pd.DataFrame()
     tables = [("rates", rates), ("survival_gap", gaps), ("stale", stale), ("causes", causes), ("memory", memory),
-              ("paired", paired), ("confidence", confidence), ("position", position)]
+              ("paired", paired), ("confidence", confidence), ("position", position), ("reach", reach)]
     if len(rarity):
         tables.append(("rarity", rarity))
     for name, t in tables:
@@ -320,7 +331,7 @@ def report(csv_path, out_dir, extra=None, pairs=None):
                    causes=causes.round(4).to_dict("records"), rates=rates.round(4).to_dict("records"),
                    memory=memory.round(4).to_dict("records"), rarity=rarity.round(4).to_dict("records"),
                    paired=paired.round(4).to_dict("records"), confidence=confidence.round(4).to_dict("records"),
-                   position=position.round(4).to_dict("records"),
+                   position=position.round(4).to_dict("records"), reach=reach.round(4).to_dict("records"),
                    layer_gap=layers, examples=ex[["question", "sub_answer", "org_answer", "pred", "surv"]].head(6).to_dict("records"))
     with open(os.path.join(out_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2, default=float)

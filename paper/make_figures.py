@@ -177,6 +177,30 @@ def fig_layers(runs, path, name="llama31_8b_4k"):
     return True
 
 
+def fig_reach(runs, path, name="llama31_8b_4k"):
+    s = runs.get(name)
+    if not s or not s.get("reach"):
+        return False
+    fig, ax = plt.subplots(figsize=(3.4, 2.0))
+    labels = ["0--25", "25--50", "50--100"]
+    for m in ["snapkv", "kvzip", "knorm", "streaming", "ccs", "snapkv_q"]:
+        acc = {p["bin"]: 100 * p["acc"] for p in rows(s, "reach", method=m) if p["n"] >= 5}
+        if not acc:
+            continue
+        ax.plot(range(3), [acc.get(b, np.nan) for b in range(3)], color=COLORS[m], lw=1.4, marker=MARKERS[m],
+                ms=3.6, mec="white", mew=0.5, ls="--" if m == "streaming" else "-", label=NAMES[m])
+    ax.set_xticks(range(3), [l.replace("--", "–") for l in labels])
+    ax.set_xlabel("Layer and head caches holding the answer (%)")
+    ax.set_ylabel("Accuracy, no memory (%)")
+    ax.set_ylim(0, 100)
+    ax.grid(axis="y", color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, fontsize=6.5, loc="center left", bbox_to_anchor=(1.0, 0.5))
+    fig.savefig(path)
+    plt.close(fig)
+    return True
+
+
 def table_main(runs, path):
     names = list(runs)
     cols = "l" + "rr" * len(names)
@@ -399,6 +423,7 @@ def main():
     fig_gap(runs, os.path.join(figs, "gap.pdf"))
     fig_memory(runs, os.path.join(figs, "memory.pdf"))
     fig_layers(runs, os.path.join(figs, "layers.pdf"))
+    fig_reach(runs, os.path.join(figs, "reach.pdf"))
     table_main(runs, os.path.join(tables, "stale.tex"))
     table_accuracy(runs, os.path.join(tables, "accuracy.tex"))
     table_causes(runs, os.path.join(tables, "causes.tex"))
