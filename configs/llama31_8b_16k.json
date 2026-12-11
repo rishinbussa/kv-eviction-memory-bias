@@ -5,7 +5,7 @@
   "n_screen": 1000,
   "n_known": 60,
   "n_unknown": 20,
-  "methods": ["random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip"],
+  "methods": ["random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip", "ccs"],
   "ratios": [0.5, 0.75, 0.9],
   "screen_from": "llama31_8b_4k",
   "seed": 0

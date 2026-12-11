@@ -5,7 +5,7 @@
   "n_screen": 64,
   "n_known": 3,
   "n_unknown": 2,
-  "methods": ["random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip"],
+  "methods": ["random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip", "ccs"],
   "ratios": [0.5, 0.75, 0.9],
   "seed": 0
 }

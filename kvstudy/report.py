@@ -10,10 +10,10 @@ import pandas as pd
 from matplotlib.colors import TwoSlopeNorm
 
 NAMES = {"full": "No eviction", "random": "Random", "streaming": "StreamingLLM", "knorm": "Key norm",
-         "snapkv": "SnapKV", "snapkv_q": "SnapKV + question", "kvzip": "KVzip"}
+         "snapkv": "SnapKV", "snapkv_q": "SnapKV + question", "kvzip": "KVzip", "ccs": "Counter-causal"}
 COLORS = {"full": "#3b3b3b", "random": "#9a9a9a", "streaming": "#b07aa1", "knorm": "#f28e2b",
-          "snapkv": "#4e79a7", "snapkv_q": "#d1495b", "kvzip": "#59a14f"}
-ORDER = ["random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip"]
+          "snapkv": "#4e79a7", "snapkv_q": "#d1495b", "kvzip": "#59a14f", "ccs": "#6a4ce2"}
+ORDER = ["random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip", "ccs"]
 CONDS = {"known_org": "Passage agrees with memory", "known_sub": "Passage contradicts memory",
          "unknown_org": "Model has no memory of it"}
 
@@ -207,7 +207,7 @@ def fig_survival(df, ratio, path):
 
 def fig_layers(df, ratio, path):
     rows, labels = [], []
-    for m in ["knorm", "snapkv", "snapkv_q", "kvzip"]:
+    for m in ["knorm", "snapkv", "snapkv_q", "kvzip", "ccs"]:
         g = layer_gap(df, m, ratio)
         if g is not None:
             rows.append(g * 100)

@@ -8,6 +8,9 @@ from kvstudy import report
 def main(run_dir):
     info_path = os.path.join(run_dir, "run_info.json")
     info = json.load(open(info_path)) if os.path.exists(info_path) else {}
+    checks_path = os.path.join(run_dir, "checks.json")
+    if os.path.exists(checks_path):
+        info["checks"] = json.load(open(checks_path))
     pairs_path = os.path.join(run_dir, "pairs.json")
     pairs = [tuple(p) for p in json.load(open(pairs_path))] if os.path.exists(pairs_path) else None
     rates, gaps, stale, causes = report.report(os.path.join(run_dir, "results.csv"), os.path.join(run_dir, "report"), extra=info, pairs=pairs)

@@ -53,6 +53,31 @@ def kvzip(model, li, h, keys, L, start, chunk):
     return best.view(1, keys.shape[1], -1, L).amax(dim=2)
 
 
+def counter_causal(model, ids, kv, chunk=1024):
+    x = torch.tensor([ids], device=model.device)
+    L = len(ids)
+    pos = torch.arange(L, device=model.device)
+    hidden = model.model.embed_tokens(x)
+    for li, layer in enumerate(model.model.layers):
+        attn = layer.self_attn
+        q = queries(model, li, layer.input_layernorm(hidden), 0)
+        k, v = kv[li]
+        group = q.shape[1] // k.shape[1]
+        k, v = k.repeat_interleave(group, dim=1), v.repeat_interleave(group, dim=1)
+        scale = getattr(attn, "scaling", q.shape[-1] ** -0.5)
+        out = torch.empty_like(q)
+        for s in range(0, L, chunk):
+            e = min(s + chunk, L)
+            later = pos.unsqueeze(0) > pos[s:e].unsqueeze(1)
+            o = F.scaled_dot_product_attention(q[:, :, s:e], k, v, attn_mask=later, scale=scale)
+            out[:, :, s:e] = torch.nan_to_num(o, nan=0.0)
+        hidden = hidden + attn.o_proj(out.transpose(1, 2).reshape(1, L, -1))
+        hidden = hidden + layer.mlp(layer.post_attention_layernorm(hidden))
+    final = model.model.norm(hidden)[0]
+    logit = (final * model.lm_head.weight[x[0]]).sum(dim=-1).float()
+    return -logit
+
+
 def simple(method, keys, seed, n_sink):
     n_kv, L = keys.shape[1], keys.shape[2]
     if method == "random":

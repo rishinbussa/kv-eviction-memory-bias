@@ -145,9 +145,14 @@ def _scores(model, prompts, layout, methods, cfg, seed):
     for m in methods:
         if m == "snapkv":
             scores[m] = [scoring.snapkv(model, li, hidden[li], k, cfg.kernel) for li, (k, _) in enumerate(kv)]
-        elif m != "kvzip":
+        elif m not in ("kvzip", "ccs"):
             scores[m] = [scoring.simple(m, k, seed * 1000 + li, cfg.n_sink) for li, (k, _) in enumerate(kv)]
     del hidden
+    if "ccs" in methods:
+        s = scoring.counter_causal(model, layout.context, kv)
+        s[: L - len(layout.docs)] = float("inf")
+        s[-1] = float("inf")
+        scores["ccs"] = [s.view(1, 1, L).expand(1, kv[0][0].shape[1], L)] * n_layers(model)
     if "kvzip" in methods:
         scores["kvzip"] = _kvzip_scores(model, prompts, layout, cache, cfg)
     return kv, scores

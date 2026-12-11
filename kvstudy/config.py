@@ -10,7 +10,7 @@ class Config:
     n_screen: int = 1000
     n_known: int = 150
     n_unknown: int = 60
-    methods: tuple = ("random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip")
+    methods: tuple = ("random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip", "ccs")
     ratios: tuple = (0.5, 0.75, 0.9)
     window: int = 64
     kernel: int = 5
