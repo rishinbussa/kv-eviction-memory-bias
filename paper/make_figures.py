@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 
 import matplotlib
@@ -308,6 +309,7 @@ def table_position(runs, path, name="llama31_8b_4k", ratio=0.75):
 def table_rarity(runs, path, name="llama31_8b_4k"):
     s = runs[name]
     if not s.get("rarity"):
+        open(path, "w").write("\\emph{No name-matched pairs in this run yet.}\n")
         return False
     lines = [r"\begin{tabular}{lrrrr}", r"\toprule",
              r"Rule & Evicted & Name is right & Name is wrong & Gap [95\% CI] \\", r"\midrule"]
@@ -330,8 +332,8 @@ def table_runs(runs, path):
         lines.append(label + " & " + " & ".join(f(runs[n]) for n in runs) + r" \\")
     row("GPU", lambda s: s.get("gpu", "--").replace("NVIDIA ", "").replace("-SXM4", ""))
     row("Mean context (tokens)", lambda s: f"{s['mean_ctx_tokens']:,.0f}")
-    row("Known in closed-book screen", lambda s: f"{100 * s['known_rate']:.1f}\\%")
-    row("Known / unknown questions", lambda s: f"{s['n_known']} / {s['n_unknown']}")
+    row("Known in closed-book screen", lambda s: f"{100 * s['known_rate']:.1f}\\%" if "known_rate" in s else "--")
+    row("Known / unknown questions", lambda s: f"{s.get('n_known', '--')} / {s.get('n_unknown', '--')}")
     row("Rarity pairs", lambda s: str(s.get("n_pairs", 0)))
     row("Passages run", lambda s: f"{sum(s.get('items', {}).values()):,}")
     row("Runtime (min)", lambda s: f"{s.get('minutes', 0):.0f}")
@@ -346,9 +348,10 @@ def numbers(runs, path):
     tag = {"llama31_8b_4k": "LlamaFour", "llama31_8b_16k": "LlamaSixteen", "qwen3_8b_4k": "QwenFour"}
     for name, s in runs.items():
         t = tag[name]
-        out[f"{t}Known"] = str(s["n_known"])
-        out[f"{t}Unknown"] = str(s["n_unknown"])
-        out[f"{t}KnownRate"] = f"{100 * s['known_rate']:.0f}\\%"
+        if "n_known" in s:
+            out[f"{t}Known"] = str(s["n_known"])
+            out[f"{t}Unknown"] = str(s["n_unknown"])
+            out[f"{t}KnownRate"] = f"{100 * s['known_rate']:.0f}\\%"
         out[f"{t}Ctx"] = f"{s['mean_ctx_tokens']:,.0f}"
         out[f"{t}Passages"] = f"{sum(s.get('items', {}).values()):,}"
         out[f"{t}Answers"] = f"{int(s.get('n_answers', 0)):,}"
@@ -403,9 +406,15 @@ def numbers(runs, path):
             out[f"{t}RaritySig"] = str(sum(1 for x in rar if x["lo"] > 0 or x["hi"] < 0))
             out[f"{t}RarityTotal"] = str(len(rar))
             out[f"{t}RarityPairs"] = str(s.get("n_pairs", 0))
+    used = set(re.findall(r"\\((?:LlamaFour|LlamaSixteen|QwenFour)[A-Za-z]+)", open(os.path.join(HERE, "main.tex")).read()))
+    missing = sorted(used - set(out))
+    if missing:
+        print("missing numbers:", " ".join(missing))
     with open(path, "w") as f:
         for k, v in sorted(out.items()):
             f.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")
+        for k in missing:
+            f.write(f"\\newcommand{{\\{k}}}{{\\textbf{{??}}}}\n")
     return out
 
 
