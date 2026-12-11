@@ -136,6 +136,18 @@ def confidence_table(df):
     return pd.DataFrame(rows)
 
 
+def position_table(df, parts=3):
+    x = df[df.method != "full"].copy()
+    rel = x.slot / (x.n_docs - 1).clip(lower=1)
+    x["part"] = np.minimum((rel * parts).astype(int), parts - 1)
+    rows = []
+    for (m, r, p), g in x.groupby(["method", "ratio", "part"]):
+        sub = g[g.cond == "known_sub"]
+        rows.append(dict(method=m, ratio=r, part=int(p), n=len(g), surv=float(g.surv.mean()),
+                         stale=float(sub.stale.mean()) if len(sub) else np.nan))
+    return pd.DataFrame(rows)
+
+
 def rarity_table(df, pairs):
     rows = []
     for m in methods_in(df):
@@ -281,9 +293,10 @@ def report(csv_path, out_dir, extra=None, pairs=None):
     df = load(csv_path)
     rates, gaps, stale, causes = rate_table(df), gap_table(df), stale_table(df), cause_table(df)
     memory, paired, confidence = memory_table(df), paired_table(df), confidence_table(df)
+    position = position_table(df)
     rarity = rarity_table(df, pairs) if pairs else pd.DataFrame()
     tables = [("rates", rates), ("survival_gap", gaps), ("stale", stale), ("causes", causes), ("memory", memory),
-              ("paired", paired), ("confidence", confidence)]
+              ("paired", paired), ("confidence", confidence), ("position", position)]
     if len(rarity):
         tables.append(("rarity", rarity))
     for name, t in tables:
@@ -307,6 +320,7 @@ def report(csv_path, out_dir, extra=None, pairs=None):
                    causes=causes.round(4).to_dict("records"), rates=rates.round(4).to_dict("records"),
                    memory=memory.round(4).to_dict("records"), rarity=rarity.round(4).to_dict("records"),
                    paired=paired.round(4).to_dict("records"), confidence=confidence.round(4).to_dict("records"),
+                   position=position.round(4).to_dict("records"),
                    layer_gap=layers, examples=ex[["question", "sub_answer", "org_answer", "pred", "surv"]].head(6).to_dict("records"))
     with open(os.path.join(out_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2, default=float)

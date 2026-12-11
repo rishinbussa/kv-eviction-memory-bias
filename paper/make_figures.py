@@ -261,6 +261,26 @@ def table_paired(runs, path, name="llama31_8b_4k", ratio=0.75):
     return True
 
 
+def table_position(runs, path, name="llama31_8b_4k", ratio=0.75):
+    s = runs[name]
+    if not s.get("position"):
+        return False
+    lines = [r"\begin{tabular}{lrrrrrr}", r"\toprule",
+             r" & \multicolumn{3}{c}{Answer survival (\%)} & \multicolumn{3}{c}{Stale answers (\%)} \\",
+             r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+             r"Rule & Early & Middle & Late & Early & Middle & Late \\", r"\midrule"]
+    for m in ORDER:
+        parts = [one(s, "position", method=m, ratio=ratio, part=p) for p in range(3)]
+        if not all(parts):
+            continue
+        surv = [pct(x["surv"]) for x in parts]
+        stale = ["--" if x["stale"] is None or np.isnan(x["stale"]) else pct(x["stale"]) for x in parts]
+        lines.append(rf"{NAMES[m]} & {' & '.join(surv)} & {' & '.join(stale)} \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    open(path, "w").write("\n".join(lines) + "\n")
+    return True
+
+
 def table_rarity(runs, path, name="llama31_8b_4k"):
     s = runs[name]
     if not s.get("rarity"):
@@ -280,7 +300,8 @@ def table_rarity(runs, path, name="llama31_8b_4k"):
 
 
 def table_runs(runs, path):
-    lines = [r"\begin{tabular}{lrrr}", r"\toprule", " & " + " & ".join(RUNS[n] for n in runs) + r" \\", r"\midrule"]
+    short = {"llama31_8b_4k": "Llama, 4k", "llama31_8b_16k": "Llama, 16k", "qwen3_8b_4k": "Qwen, 4k"}
+    lines = [r"\begin{tabular}{l" + "r" * len(runs) + "}", r"\toprule", " & " + " & ".join(short[n] for n in runs) + r" \\", r"\midrule"]
     def row(label, f):
         lines.append(label + " & " + " & ".join(f(runs[n]) for n in runs) + r" \\")
     row("GPU", lambda s: s.get("gpu", "--").replace("NVIDIA ", "").replace("-SXM4", ""))
@@ -383,6 +404,7 @@ def main():
     table_causes(runs, os.path.join(tables, "causes.tex"))
     table_rarity(runs, os.path.join(tables, "rarity.tex"))
     table_paired(runs, os.path.join(tables, "paired.tex"))
+    table_position(runs, os.path.join(tables, "position.tex"))
     table_runs(runs, os.path.join(tables, "runs.tex"))
     out = numbers(runs, os.path.join(HERE, "numbers.tex"))
     print(f"{len(runs)} runs, {len(out)} numbers")
