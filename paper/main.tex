@@ -138,11 +138,11 @@ ERRORS
 
 \subsection{Limitations}
 
-LIMITATIONS
+Answers are scored by normalized string match, so a correct answer phrased with an alias that NQ-Swap does not list counts as wrong. This affects every rule alike and does not touch the survival comparison, which works on tokens. NQ-Swap substitutes are short entities in single-passage questions, so we cannot say whether the same holds for longer facts, multi-hop questions or real retrieval noise. We tested two 8B models with one seed for question sampling, and the 16k run covers fewer questions than the 4k runs. With 120 to 150 paired questions per run the survival intervals are a few points wide, so a gap of one or two points could exist below our resolution. Random eviction removes the attention-sink tokens that both models depend on, so it serves as a survival control and not as an accuracy baseline. The known and no-memory conditions use different questions, so part of their accuracy difference after eviction may reflect question difficulty. Our survival score weights every layer and head equally, while the model may read the answer from a few heads, so an answer we call evicted can still be used. Finally, the closed-book screen labels a question as known from one greedy answer, so some known questions are lucky guesses, which would weaken a memory effect rather than create one.
 
 \subsection{What we would do differently}
 
-DIFFERENTLY
+With more time we would first test why counter-causal surprise lost so many answers. The reference code can block attention to the nearest later tokens, which limits how much of a token leaks into the cached keys and values of the tokens after it, and we used it without that gap. We would also weight survival by how much each head attends to the answer during decoding, so that ``evicted'' means the answer is gone from the heads the model reads. On the practical side, we would copy results off the Colab machine as they are written, as our proposal planned. A dropped session cost us part of a run, and the GPUs we needed to redo it were scarce in the last week of the term.
 
 \section{Conclusion and future work}
 
