@@ -130,11 +130,91 @@ The study follows our proposal, with four changes. First, Qwen3-8B replaced Gemm
 \section{Experimental results and discussion}
 \label{sec:results}
 
-RESULTS
+\subsection{Eviction does not favor what the model believes}
+
+GAPTEXT
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/gap}
+  \caption{Survival gap: original-answer survival when the passage agrees with memory minus swapped-answer survival when it contradicts memory, on the same questions and the same distractors. Bars are 95\% paired bootstrap intervals; a dark outline marks an interval that excludes zero.}
+  \label{fig:gap}
+\end{figure}
+
+\begin{table}[t]
+  \caption{Name-matched control (Llama~3.1~8B, 4k). Survival of the same entity string when it is the right answer of one question and the wrong answer in another question's swapped passage.}
+  \label{tab:rarity}
+  \centering
+  \small
+  \input{tables/rarity}
+\end{table}
+
+\subsection{Stale answers rise anyway}
+
+STALETEXT
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/stale}
+  \caption{Stale answers on swapped passages as more of the cache is evicted. Shaded bands are 95\% bootstrap intervals. Random eviction is left out because it breaks generation (Section~\ref{sec:errors}).}
+  \label{fig:stale}
+\end{figure}
+
+\begin{table}[t]
+  \caption{Stale answers (\%) on swapped passages at 75\% and 90\% eviction.}
+  \label{tab:stale}
+  \centering
+  \small
+  \input{tables/stale}
+\end{table}
+
+\subsection{Why: lost evidence, then memory}
+
+CAUSETEXT
+
+\begin{table}[t]
+  \caption{Where stale answers come from (Llama~3.1~8B, 4k). An answer counts as evicted when it survives in fewer than half of the layer and head caches.}
+  \label{tab:causes}
+  \centering
+  \small
+  \input{tables/causes}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/memory}
+  \caption{Accuracy among answers that were evicted at 75\%, for questions the model knows (passage agrees with memory) and questions it does not.}
+  \label{fig:memory}
+\end{figure}
+
+\begin{table}[t]
+  \caption{Accuracy and confidence on the same questions when the passage agrees with or contradicts memory (Llama~3.1~8B, 4k, 75\% evicted). Gaps are agree minus contradict with 95\% paired bootstrap intervals.}
+  \label{tab:paired}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \input{tables/paired}
+\end{table}
 
 \subsection{Error analysis and unexpected observations}
+\label{sec:errors}
 
 ERRORS
+
+\begin{table}[t]
+  \caption{Answer survival and stale answers by where the gold passage sits among the distractors (Llama~3.1~8B, 4k, 75\% evicted), split into thirds of the document list.}
+  \label{tab:position}
+  \centering
+  \small
+  \input{tables/position}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/reach}
+  \caption{Accuracy on questions the model does not know, by the share of layer and head caches that still hold a complete answer (Llama~3.1~8B, 4k, all budgets pooled).}
+  \label{fig:reach}
+\end{figure}
 
 \subsection{Limitations}
 
