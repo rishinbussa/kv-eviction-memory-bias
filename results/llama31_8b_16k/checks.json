@@ -1,0 +1,16 @@
+{
+  "context_tokens": 17495,
+  "answer_copies": 1,
+  "attention_rebuild_error": 0.00243,
+  "keep_everything_matches_no_eviction": true,
+  "split_decoding_matches_generate": true,
+  "answers": {
+    "random": "775",
+    "knorm": "775",
+    "full": "775"
+  },
+  "generate": "775",
+  "swapped_answer": [
+    "775"
+  ]
+}
