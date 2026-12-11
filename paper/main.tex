@@ -77,7 +77,7 @@ Each known question is run twice: with the original passage (\emph{agrees}) and 
 
 \paragraph{Padding.} Each passage is placed among distractors drawn from other NQ-Swap passages that mention neither answer, until the context reaches about 4k or 16k tokens. Distractors and the slot of the gold passage are fixed by a seed per question, so the agree and contradict versions of a question are the same token sequence except for the answer span.
 
-\paragraph{Name-matched pairs.} Every NQ-Swap substitute is the original answer of some other question of the same type, which we verified for all 4,746 items. For each known question $A$ we pick a question $B$ whose original answer equals $A$'s swapped answer and run $B$ with its original passage. The same entity string is then the right answer in $B$'s passage and the wrong answer in $A$'s swapped passage, so a difference in survival cannot come from the string itself.
+\paragraph{Name-matched pairs.} Every NQ-Swap substitute is the original answer of some other question of the same type, which we verified for all 4,746 items. For each known question $A$ we pick a question $B$ whose original answer equals $A$'s swapped answer and run $B$ with its original passage. The same entity string is then the right answer in $B$'s passage and the wrong answer in $A$'s swapped passage, so a difference in survival cannot come from the string itself. Some questions list several answers, such as the cast of a film, and a passage counts as keeping its answer when any listed answer survives. We therefore keep the \LlamaFourRarityPairs{} of the \LlamaFourRarityRun{} pairs in which $A$'s swapped answer is $B$'s only answer, so both sides track the same single name.
 
 \subsection{Compression protocol}
 
@@ -132,7 +132,7 @@ The study follows our proposal, with four changes. First, Qwen3-8B replaced Gemm
 
 \subsection{Eviction does not favor what the model believes}
 
-Figure~\ref{fig:gap} shows the survival gap for every rule and budget. At 4k tokens on Llama, \LlamaFourGapSig{} of the \LlamaFourGapTotal{} settings have an interval that excludes zero, and no gap is larger than \LlamaFourGapMaxAbs{} points in either direction. SnapKV, the attention-based rule we expected to show the clearest bias, has a gap of \LlamaFourGapSnapSeventyFive{} points at 75\% eviction \LlamaFourGapCISnapSeventyFive{}. The largest gaps at 16k tokens and for Qwen3-8B are \LlamaSixteenGapMaxAbs{} and \QwenFourGapMaxAbs{} points. The two content-blind controls behave as they should. StreamingLLM keeps the same positions in both versions of a passage, so its gap is exactly zero, and random eviction stays within a point of zero. The name-matched control in Table~\ref{tab:rarity} gives the same answer: when the same entity string is the right answer in one passage and the wrong answer in another, it survives at the same rate (\LlamaFourRaritySig{} of \LlamaFourRarityTotal{} intervals exclude zero), so a rarity effect is not hiding a memory effect.
+Figure~\ref{fig:gap} shows the survival gap for every rule and budget. At 4k tokens on Llama, the interval excludes zero in \LlamaFourGapSig{} of the \LlamaFourGapTotal{} settings, and no gap is larger than \LlamaFourGapMaxAbs{} points in either direction. SnapKV, the attention-based rule we expected to show the clearest bias, has a gap of \LlamaFourGapSnapSeventyFive{} points at 75\% eviction \LlamaFourGapCISnapSeventyFive{}. The largest gaps at 16k tokens and for Qwen3-8B are \LlamaSixteenGapMaxAbs{} and \QwenFourGapMaxAbs{} points. The two content-blind controls behave as they should. StreamingLLM keeps the same positions in both versions of a passage, so its gap is exactly zero, and random eviction stays within a point of zero. The name-matched control in Table~\ref{tab:rarity} gives the same answer: when the same entity string is the right answer in one passage and the wrong answer in another, it survives at the same rate. Only \LlamaFourRaritySig{} of the \LlamaFourRarityTotal{} intervals excludes zero, and it favors the wrong answer, so a rarity effect is not hiding a memory effect.
 
 \begin{figure}[t]
   \centering
@@ -142,7 +142,7 @@ Figure~\ref{fig:gap} shows the survival gap for every rule and budget. At 4k tok
 \end{figure}
 
 \begin{table}[t]
-  \caption{Name-matched control (Llama~3.1~8B, 4k). Survival of the same entity string when it is the right answer of one question and the wrong answer in another question's swapped passage.}
+  \caption{Name-matched control (Llama~3.1~8B, 4k, \LlamaFourRarityPairs{} pairs). Survival of the same entity string when it is the only answer of one question and the wrong answer in another question's swapped passage.}
   \label{tab:rarity}
   \centering
   \small

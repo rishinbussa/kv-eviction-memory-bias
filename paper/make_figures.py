@@ -405,7 +405,8 @@ def numbers(runs, path):
         if rar:
             out[f"{t}RaritySig"] = str(sum(1 for x in rar if x["lo"] > 0 or x["hi"] < 0))
             out[f"{t}RarityTotal"] = str(len(rar))
-            out[f"{t}RarityPairs"] = str(s.get("n_pairs", 0))
+            out[f"{t}RarityPairs"] = str(rar[0]["n_pairs"])
+            out[f"{t}RarityRun"] = str(s.get("n_pairs", 0))
     used = set(re.findall(r"\\((?:LlamaFour|LlamaSixteen|QwenFour)[A-Za-z]+)", open(os.path.join(HERE, "main.tex")).read()))
     missing = sorted(used - set(out))
     if missing:

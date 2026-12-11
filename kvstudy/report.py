@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import TwoSlopeNorm
 
+from kvstudy.data import norm
+
 NAMES = {"full": "No eviction", "random": "Random", "streaming": "StreamingLLM", "knorm": "Key norm",
          "snapkv": "SnapKV", "snapkv_q": "SnapKV + question", "kvzip": "KVzip", "ccs": "Counter-causal"}
 COLORS = {"full": "#3b3b3b", "random": "#9a9a9a", "streaming": "#b07aa1", "knorm": "#f28e2b",
@@ -159,7 +161,19 @@ def reach_table(df, edges=(0.0, 0.25, 0.5, 1.01)):
     return pd.DataFrame(rows)
 
 
+def names(answers):
+    return {norm(x) for x in str(answers).split(" | ")} - {""}
+
+
+def single_name(df, pairs):
+    # both sides must track the same single name
+    sub = df[df.cond == "known_sub"].drop_duplicates("item").set_index("item")["sub_answer"]
+    org = df[df.cond == "pair_org"].drop_duplicates("item").set_index("item")["org_answer"]
+    return [(a, b) for a, b in pairs if a in sub.index and b in org.index and names(org[b]) == names(sub[a])]
+
+
 def rarity_table(df, pairs):
+    pairs = single_name(df, pairs)
     rows = []
     for m in methods_in(df):
         for r in sorted(df.loc[df.method == m, "ratio"].unique()):
