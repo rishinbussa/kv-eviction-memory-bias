@@ -2,6 +2,7 @@ import json
 import os
 import re
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 
 import matplotlib
 
@@ -47,12 +48,18 @@ def one(summary, key, **match):
     return found[0] if found else None
 
 
+def fixed(x, digits=0):
+    # halves round up, as readers expect
+    d = Decimal(repr(round(x, 6))).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
+    return abs(d) if d == 0 else d
+
+
 def pct(x, digits=0):
-    return f"{100 * x:.{digits}f}"
+    return f"{fixed(100 * x, digits)}"
 
 
 def signed(x, digits=0):
-    return f"${round(x, digits) + 0.0:+.{digits}f}$"
+    return f"${fixed(x, digits):+}$"
 
 
 def interval(lo, hi, digits=0):
@@ -332,7 +339,7 @@ def table_runs(runs, path):
         lines.append(label + " & " + " & ".join(f(runs[n]) for n in runs) + r" \\")
     row("GPU", lambda s: s.get("gpu", "--").replace("NVIDIA ", "").replace("-SXM4", ""))
     row("Mean context (tokens)", lambda s: f"{s['mean_ctx_tokens']:,.0f}")
-    row("Known in closed-book screen", lambda s: f"{100 * s['known_rate']:.1f}\\%" if "known_rate" in s else "--")
+    row("Known in closed-book screen", lambda s: f"{pct(s['known_rate'], 1)}\\%" if "known_rate" in s else "--")
     row("Known / unknown questions", lambda s: f"{s.get('n_known', '--')} / {s.get('n_unknown', '--')}")
     row("Rarity pairs", lambda s: str(s.get("n_pairs", 0)))
     row("Passages run", lambda s: f"{sum(s.get('items', {}).values()):,}")
@@ -351,7 +358,7 @@ def numbers(runs, path):
         if "n_known" in s:
             out[f"{t}Known"] = str(s["n_known"])
             out[f"{t}Unknown"] = str(s["n_unknown"])
-            out[f"{t}KnownRate"] = f"{100 * s['known_rate']:.0f}\\%"
+            out[f"{t}KnownRate"] = f"{pct(s['known_rate'])}\\%"
         out[f"{t}Ctx"] = f"{s['mean_ctx_tokens']:,.0f}"
         out[f"{t}Passages"] = f"{sum(s.get('items', {}).values()):,}"
         out[f"{t}Answers"] = f"{int(s.get('n_answers', 0)):,}"
@@ -362,7 +369,7 @@ def numbers(runs, path):
         sig = [g for g in gaps if g["lo"] > 0 or g["hi"] < 0]
         out[f"{t}GapSig"] = str(len(sig))
         out[f"{t}GapTotal"] = str(len(gaps))
-        out[f"{t}GapMaxAbs"] = f"{max(abs(100 * g['gap']) for g in gaps):.1f}"
+        out[f"{t}GapMaxAbs"] = f"{fixed(max(abs(100 * g['gap']) for g in gaps), 1)}"
         for m in ORDER:
             mm = {"random": "Random", "streaming": "Streaming", "knorm": "Knorm", "snapkv": "Snap", "snapkv_q": "SnapQ", "kvzip": "Kvzip", "ccs": "Ccs"}[m]
             for r in (0.5, 0.75, 0.9):

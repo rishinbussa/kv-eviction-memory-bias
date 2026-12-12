@@ -1,8 +1,13 @@
 import argparse
 import json
 import os
+import subprocess
+import sys
 
 from kvstudy import report
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RESULTS = os.path.join(HERE, "results")
 
 
 def main(run_dir):
@@ -21,7 +26,15 @@ def main(run_dir):
         print("SUMMARY " + json.dumps(json.load(f), separators=(",", ":")))
 
 
+def finished_runs():
+    return sorted(os.path.join(RESULTS, d) for d in os.listdir(RESULTS) if os.path.exists(os.path.join(RESULTS, d, "results.csv")))
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Rebuild every table and figure from a finished run.")
-    parser.add_argument("run_dir")
-    main(parser.parse_args().run_dir)
+    parser = argparse.ArgumentParser(description="Rebuild every table and figure from finished runs.")
+    parser.add_argument("run_dirs", nargs="*", help="run folders to rebuild; with none, every run in results/ and then the paper")
+    args = parser.parse_args()
+    for run in args.run_dirs or finished_runs():
+        main(run)
+    if not args.run_dirs:
+        subprocess.run([sys.executable, os.path.join(HERE, "paper", "make_figures.py"), RESULTS], check=True)
