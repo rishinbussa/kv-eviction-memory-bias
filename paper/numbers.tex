@@ -1,0 +1,687 @@
+\newcommand{\LlamaFourAnswers}{9,240}
+\newcommand{\LlamaFourAttnErr}{0.009}
+\newcommand{\LlamaFourCauseShareAllFifty}{55\%}
+\newcommand{\LlamaFourCauseShareAllNinety}{94\%}
+\newcommand{\LlamaFourCauseShareAllSeventyFive}{86\%}
+\newcommand{\LlamaFourCauseShareCcsFifty}{82\%}
+\newcommand{\LlamaFourCauseShareCcsNinety}{100\%}
+\newcommand{\LlamaFourCauseShareCcsSeventyFive}{99\%}
+\newcommand{\LlamaFourCauseShareKnormFifty}{5\%}
+\newcommand{\LlamaFourCauseShareKnormNinety}{81\%}
+\newcommand{\LlamaFourCauseShareKnormSeventyFive}{70\%}
+\newcommand{\LlamaFourCauseShareKvzipFifty}{36\%}
+\newcommand{\LlamaFourCauseShareKvzipNinety}{98\%}
+\newcommand{\LlamaFourCauseShareKvzipSeventyFive}{92\%}
+\newcommand{\LlamaFourCauseShareSnapFifty}{44\%}
+\newcommand{\LlamaFourCauseShareSnapNinety}{100\%}
+\newcommand{\LlamaFourCauseShareSnapQFifty}{0\%}
+\newcommand{\LlamaFourCauseShareSnapQNinety}{50\%}
+\newcommand{\LlamaFourCauseShareSnapQSeventyFive}{12\%}
+\newcommand{\LlamaFourCauseShareSnapSeventyFive}{91\%}
+\newcommand{\LlamaFourCauseShareStreamingFifty}{78\%}
+\newcommand{\LlamaFourCauseShareStreamingNinety}{100\%}
+\newcommand{\LlamaFourCauseShareStreamingSeventyFive}{97\%}
+\newcommand{\LlamaFourConfFollowCcsFifty}{79\%}
+\newcommand{\LlamaFourConfFollowCcsSeventyFive}{98\%}
+\newcommand{\LlamaFourConfFollowFull}{85\%}
+\newcommand{\LlamaFourConfFollowKnormFifty}{86\%}
+\newcommand{\LlamaFourConfFollowKnormNinety}{75\%}
+\newcommand{\LlamaFourConfFollowKnormSeventyFive}{85\%}
+\newcommand{\LlamaFourConfFollowKvzipFifty}{86\%}
+\newcommand{\LlamaFourConfFollowKvzipNinety}{71\%}
+\newcommand{\LlamaFourConfFollowKvzipSeventyFive}{85\%}
+\newcommand{\LlamaFourConfFollowSnapFifty}{83\%}
+\newcommand{\LlamaFourConfFollowSnapNinety}{76\%}
+\newcommand{\LlamaFourConfFollowSnapQFifty}{84\%}
+\newcommand{\LlamaFourConfFollowSnapQNinety}{83\%}
+\newcommand{\LlamaFourConfFollowSnapQSeventyFive}{85\%}
+\newcommand{\LlamaFourConfFollowSnapSeventyFive}{83\%}
+\newcommand{\LlamaFourConfFollowStreamingFifty}{82\%}
+\newcommand{\LlamaFourConfFollowStreamingNinety}{73\%}
+\newcommand{\LlamaFourConfFollowStreamingSeventyFive}{83\%}
+\newcommand{\LlamaFourConfGapCICcsFifty}{[$-8$, $+8$]}
+\newcommand{\LlamaFourConfGapCICcsSeventyFive}{[$-20$, $-14$]}
+\newcommand{\LlamaFourConfGapCIFull}{[$-11$, $-1$]}
+\newcommand{\LlamaFourConfGapCIKnormFifty}{[$-16$, $-3$]}
+\newcommand{\LlamaFourConfGapCIKnormNinety}{[$-4$, $+16$]}
+\newcommand{\LlamaFourConfGapCIKnormSeventyFive}{[$-23$, $-10$]}
+\newcommand{\LlamaFourConfGapCIKvzipFifty}{[$-14$, $+0$]}
+\newcommand{\LlamaFourConfGapCIKvzipNinety}{[$-5$, $+15$]}
+\newcommand{\LlamaFourConfGapCIKvzipSeventyFive}{[$-17$, $-2$]}
+\newcommand{\LlamaFourConfGapCISnapFifty}{[$-11$, $-1$]}
+\newcommand{\LlamaFourConfGapCISnapNinety}{[$-8$, $+18$]}
+\newcommand{\LlamaFourConfGapCISnapQFifty}{[$-12$, $+0$]}
+\newcommand{\LlamaFourConfGapCISnapQNinety}{[$-8$, $+2$]}
+\newcommand{\LlamaFourConfGapCISnapQSeventyFive}{[$-9$, $+0$]}
+\newcommand{\LlamaFourConfGapCISnapSeventyFive}{[$-14$, $-1$]}
+\newcommand{\LlamaFourConfGapCIStreamingFifty}{[$-8$, $+4$]}
+\newcommand{\LlamaFourConfGapCIStreamingNinety}{[$+7$, $+12$]}
+\newcommand{\LlamaFourConfGapCIStreamingSeventyFive}{[$-8$, $+9$]}
+\newcommand{\LlamaFourConfStaleCcsFifty}{79\%}
+\newcommand{\LlamaFourConfStaleCcsSeventyFive}{81\%}
+\newcommand{\LlamaFourConfStaleFull}{79\%}
+\newcommand{\LlamaFourConfStaleKnormFifty}{77\%}
+\newcommand{\LlamaFourConfStaleKnormNinety}{80\%}
+\newcommand{\LlamaFourConfStaleKnormSeventyFive}{69\%}
+\newcommand{\LlamaFourConfStaleKvzipFifty}{79\%}
+\newcommand{\LlamaFourConfStaleKvzipNinety}{75\%}
+\newcommand{\LlamaFourConfStaleKvzipSeventyFive}{76\%}
+\newcommand{\LlamaFourConfStaleSnapFifty}{77\%}
+\newcommand{\LlamaFourConfStaleSnapNinety}{81\%}
+\newcommand{\LlamaFourConfStaleSnapQFifty}{79\%}
+\newcommand{\LlamaFourConfStaleSnapQNinety}{81\%}
+\newcommand{\LlamaFourConfStaleSnapQSeventyFive}{80\%}
+\newcommand{\LlamaFourConfStaleSnapSeventyFive}{76\%}
+\newcommand{\LlamaFourConfStaleStreamingFifty}{80\%}
+\newcommand{\LlamaFourConfStaleStreamingNinety}{83\%}
+\newcommand{\LlamaFourConfStaleStreamingSeventyFive}{84\%}
+\newcommand{\LlamaFourCtx}{4,625}
+\newcommand{\LlamaFourGapCICcsFifty}{[$-8.0$, $+8.0$]}
+\newcommand{\LlamaFourGapCICcsNinety}{[$+0.0$, $+2.0$]}
+\newcommand{\LlamaFourGapCICcsSeventyFive}{[$-1.3$, $+2.7$]}
+\newcommand{\LlamaFourGapCIKnormFifty}{[$-4.0$, $+0.0$]}
+\newcommand{\LlamaFourGapCIKnormNinety}{[$-2.9$, $+1.9$]}
+\newcommand{\LlamaFourGapCIKnormSeventyFive}{[$-5.7$, $+0.8$]}
+\newcommand{\LlamaFourGapCIKvzipFifty}{[$-1.4$, $+4.0$]}
+\newcommand{\LlamaFourGapCIKvzipNinety}{[$-1.7$, $+2.2$]}
+\newcommand{\LlamaFourGapCIKvzipSeventyFive}{[$-1.6$, $+4.3$]}
+\newcommand{\LlamaFourGapCIRandomFifty}{[$-2.0$, $+3.5$]}
+\newcommand{\LlamaFourGapCIRandomNinety}{[$-0.6$, $+0.8$]}
+\newcommand{\LlamaFourGapCIRandomSeventyFive}{[$-1.4$, $+1.8$]}
+\newcommand{\LlamaFourGapCISnapFifty}{[$-3.2$, $+0.8$]}
+\newcommand{\LlamaFourGapCISnapNinety}{[$-0.6$, $+1.3$]}
+\newcommand{\LlamaFourGapCISnapQFifty}{[$-1.3$, $+0.3$]}
+\newcommand{\LlamaFourGapCISnapQNinety}{[$+0.6$, $+4.1$]}
+\newcommand{\LlamaFourGapCISnapQSeventyFive}{[$-1.3$, $+1.1$]}
+\newcommand{\LlamaFourGapCISnapSeventyFive}{[$-2.2$, $+1.1$]}
+\newcommand{\LlamaFourGapCIStreamingFifty}{[$+0.0$, $+0.0$]}
+\newcommand{\LlamaFourGapCIStreamingNinety}{[$+0.0$, $+0.0$]}
+\newcommand{\LlamaFourGapCIStreamingSeventyFive}{[$+0.0$, $+0.0$]}
+\newcommand{\LlamaFourGapCcsFifty}{$+0.0$}
+\newcommand{\LlamaFourGapCcsNinety}{$+0.7$}
+\newcommand{\LlamaFourGapCcsSeventyFive}{$+0.7$}
+\newcommand{\LlamaFourGapKnormFifty}{$-1.9$}
+\newcommand{\LlamaFourGapKnormNinety}{$-0.5$}
+\newcommand{\LlamaFourGapKnormSeventyFive}{$-2.6$}
+\newcommand{\LlamaFourGapKvzipFifty}{$+1.3$}
+\newcommand{\LlamaFourGapKvzipNinety}{$+0.2$}
+\newcommand{\LlamaFourGapKvzipSeventyFive}{$+1.3$}
+\newcommand{\LlamaFourGapMaxAbs}{2.6}
+\newcommand{\LlamaFourGapRandomFifty}{$+0.7$}
+\newcommand{\LlamaFourGapRandomNinety}{$+0.1$}
+\newcommand{\LlamaFourGapRandomSeventyFive}{$+0.3$}
+\newcommand{\LlamaFourGapSig}{1}
+\newcommand{\LlamaFourGapSnapFifty}{$-1.2$}
+\newcommand{\LlamaFourGapSnapNinety}{$+0.3$}
+\newcommand{\LlamaFourGapSnapQFifty}{$-0.5$}
+\newcommand{\LlamaFourGapSnapQNinety}{$+2.4$}
+\newcommand{\LlamaFourGapSnapQSeventyFive}{$-0.1$}
+\newcommand{\LlamaFourGapSnapSeventyFive}{$-0.5$}
+\newcommand{\LlamaFourGapStreamingFifty}{$+0.0$}
+\newcommand{\LlamaFourGapStreamingNinety}{$+0.0$}
+\newcommand{\LlamaFourGapStreamingSeventyFive}{$+0.0$}
+\newcommand{\LlamaFourGapTotal}{21}
+\newcommand{\LlamaFourKnown}{150}
+\newcommand{\LlamaFourKnownRate}{48\%}
+\newcommand{\LlamaFourMemKnownCcsFifty}{81\%}
+\newcommand{\LlamaFourMemKnownCcsNinety}{81\%}
+\newcommand{\LlamaFourMemKnownCcsSeventyFive}{72\%}
+\newcommand{\LlamaFourMemKnownKnormFifty}{55\%}
+\newcommand{\LlamaFourMemKnownKnormNinety}{27\%}
+\newcommand{\LlamaFourMemKnownKnormSeventyFive}{66\%}
+\newcommand{\LlamaFourMemKnownKvzipFifty}{97\%}
+\newcommand{\LlamaFourMemKnownKvzipNinety}{65\%}
+\newcommand{\LlamaFourMemKnownKvzipSeventyFive}{91\%}
+\newcommand{\LlamaFourMemKnownRandomFifty}{0\%}
+\newcommand{\LlamaFourMemKnownRandomNinety}{0\%}
+\newcommand{\LlamaFourMemKnownRandomSeventyFive}{0\%}
+\newcommand{\LlamaFourMemKnownSnapFifty}{76\%}
+\newcommand{\LlamaFourMemKnownSnapNinety}{40\%}
+\newcommand{\LlamaFourMemKnownSnapQNinety}{94\%}
+\newcommand{\LlamaFourMemKnownSnapQSeventyFive}{88\%}
+\newcommand{\LlamaFourMemKnownSnapSeventyFive}{51\%}
+\newcommand{\LlamaFourMemKnownStreamingFifty}{33\%}
+\newcommand{\LlamaFourMemKnownStreamingNinety}{47\%}
+\newcommand{\LlamaFourMemKnownStreamingSeventyFive}{41\%}
+\newcommand{\LlamaFourMemUnknownCcsFifty}{56\%}
+\newcommand{\LlamaFourMemUnknownCcsNinety}{18\%}
+\newcommand{\LlamaFourMemUnknownCcsSeventyFive}{24\%}
+\newcommand{\LlamaFourMemUnknownKnormFifty}{60\%}
+\newcommand{\LlamaFourMemUnknownKnormNinety}{6\%}
+\newcommand{\LlamaFourMemUnknownKnormSeventyFive}{40\%}
+\newcommand{\LlamaFourMemUnknownKvzipFifty}{87\%}
+\newcommand{\LlamaFourMemUnknownKvzipNinety}{43\%}
+\newcommand{\LlamaFourMemUnknownKvzipSeventyFive}{81\%}
+\newcommand{\LlamaFourMemUnknownRandomFifty}{0\%}
+\newcommand{\LlamaFourMemUnknownRandomNinety}{0\%}
+\newcommand{\LlamaFourMemUnknownRandomSeventyFive}{0\%}
+\newcommand{\LlamaFourMemUnknownSnapFifty}{25\%}
+\newcommand{\LlamaFourMemUnknownSnapNinety}{14\%}
+\newcommand{\LlamaFourMemUnknownSnapQNinety}{76\%}
+\newcommand{\LlamaFourMemUnknownSnapQSeventyFive}{50\%}
+\newcommand{\LlamaFourMemUnknownSnapSeventyFive}{22\%}
+\newcommand{\LlamaFourMemUnknownStreamingFifty}{6\%}
+\newcommand{\LlamaFourMemUnknownStreamingNinety}{21\%}
+\newcommand{\LlamaFourMemUnknownStreamingSeventyFive}{15\%}
+\newcommand{\LlamaFourMinutes}{99}
+\newcommand{\LlamaFourPStaleEvictedCcsFifty}{59\%}
+\newcommand{\LlamaFourPStaleEvictedCcsNinety}{79\%}
+\newcommand{\LlamaFourPStaleEvictedCcsSeventyFive}{70\%}
+\newcommand{\LlamaFourPStaleEvictedKnormFifty}{20\%}
+\newcommand{\LlamaFourPStaleEvictedKnormNinety}{17\%}
+\newcommand{\LlamaFourPStaleEvictedKnormSeventyFive}{28\%}
+\newcommand{\LlamaFourPStaleEvictedKvzipFifty}{21\%}
+\newcommand{\LlamaFourPStaleEvictedKvzipNinety}{28\%}
+\newcommand{\LlamaFourPStaleEvictedKvzipSeventyFive}{17\%}
+\newcommand{\LlamaFourPStaleEvictedSnapFifty}{48\%}
+\newcommand{\LlamaFourPStaleEvictedSnapNinety}{34\%}
+\newcommand{\LlamaFourPStaleEvictedSnapQNinety}{19\%}
+\newcommand{\LlamaFourPStaleEvictedSnapQSeventyFive}{25\%}
+\newcommand{\LlamaFourPStaleEvictedSnapSeventyFive}{42\%}
+\newcommand{\LlamaFourPStaleEvictedStreamingFifty}{38\%}
+\newcommand{\LlamaFourPStaleEvictedStreamingNinety}{46\%}
+\newcommand{\LlamaFourPStaleEvictedStreamingSeventyFive}{42\%}
+\newcommand{\LlamaFourPStaleKeptCcsFifty}{33\%}
+\newcommand{\LlamaFourPStaleKeptCcsSeventyFive}{100\%}
+\newcommand{\LlamaFourPStaleKeptKnormFifty}{12\%}
+\newcommand{\LlamaFourPStaleKeptKnormNinety}{25\%}
+\newcommand{\LlamaFourPStaleKeptKnormSeventyFive}{10\%}
+\newcommand{\LlamaFourPStaleKeptKvzipFifty}{13\%}
+\newcommand{\LlamaFourPStaleKeptKvzipNinety}{20\%}
+\newcommand{\LlamaFourPStaleKeptKvzipSeventyFive}{8\%}
+\newcommand{\LlamaFourPStaleKeptSnapFifty}{27\%}
+\newcommand{\LlamaFourPStaleKeptSnapNinety}{0\%}
+\newcommand{\LlamaFourPStaleKeptSnapQFifty}{17\%}
+\newcommand{\LlamaFourPStaleKeptSnapQNinety}{16\%}
+\newcommand{\LlamaFourPStaleKeptSnapQSeventyFive}{17\%}
+\newcommand{\LlamaFourPStaleKeptSnapSeventyFive}{17\%}
+\newcommand{\LlamaFourPStaleKeptStreamingFifty}{22\%}
+\newcommand{\LlamaFourPStaleKeptStreamingNinety}{0\%}
+\newcommand{\LlamaFourPStaleKeptStreamingSeventyFive}{12\%}
+\newcommand{\LlamaFourPassages}{420}
+\newcommand{\LlamaFourRarityPairs}{35}
+\newcommand{\LlamaFourRarityRun}{60}
+\newcommand{\LlamaFourRaritySig}{1}
+\newcommand{\LlamaFourRarityTotal}{21}
+\newcommand{\LlamaFourStaleCcsFifty}{52\%}
+\newcommand{\LlamaFourStaleCcsNinety}{79\%}
+\newcommand{\LlamaFourStaleCcsSeventyFive}{70\%}
+\newcommand{\LlamaFourStaleFull}{17\%}
+\newcommand{\LlamaFourStaleKnormFifty}{13\%}
+\newcommand{\LlamaFourStaleKnormNinety}{18\%}
+\newcommand{\LlamaFourStaleKnormSeventyFive}{18\%}
+\newcommand{\LlamaFourStaleKvzipFifty}{15\%}
+\newcommand{\LlamaFourStaleKvzipNinety}{27\%}
+\newcommand{\LlamaFourStaleKvzipSeventyFive}{16\%}
+\newcommand{\LlamaFourStaleRandomFifty}{0\%}
+\newcommand{\LlamaFourStaleRandomNinety}{0\%}
+\newcommand{\LlamaFourStaleRandomSeventyFive}{0\%}
+\newcommand{\LlamaFourStaleSnapFifty}{33\%}
+\newcommand{\LlamaFourStaleSnapNinety}{33\%}
+\newcommand{\LlamaFourStaleSnapQFifty}{17\%}
+\newcommand{\LlamaFourStaleSnapQNinety}{17\%}
+\newcommand{\LlamaFourStaleSnapQSeventyFive}{17\%}
+\newcommand{\LlamaFourStaleSnapSeventyFive}{37\%}
+\newcommand{\LlamaFourStaleStreamingFifty}{33\%}
+\newcommand{\LlamaFourStaleStreamingNinety}{45\%}
+\newcommand{\LlamaFourStaleStreamingSeventyFive}{39\%}
+\newcommand{\LlamaFourUnknown}{60}
+\newcommand{\LlamaSixteenAnswers}{2,090}
+\newcommand{\LlamaSixteenAttnErr}{0.002}
+\newcommand{\LlamaSixteenCauseShareAllFifty}{40\%}
+\newcommand{\LlamaSixteenCauseShareAllNinety}{94\%}
+\newcommand{\LlamaSixteenCauseShareAllSeventyFive}{76\%}
+\newcommand{\LlamaSixteenCauseShareCcsFifty}{80\%}
+\newcommand{\LlamaSixteenCauseShareCcsNinety}{100\%}
+\newcommand{\LlamaSixteenCauseShareCcsSeventyFive}{97\%}
+\newcommand{\LlamaSixteenCauseShareKnormFifty}{11\%}
+\newcommand{\LlamaSixteenCauseShareKnormNinety}{100\%}
+\newcommand{\LlamaSixteenCauseShareKnormSeventyFive}{76\%}
+\newcommand{\LlamaSixteenCauseShareKvzipFifty}{29\%}
+\newcommand{\LlamaSixteenCauseShareKvzipNinety}{93\%}
+\newcommand{\LlamaSixteenCauseShareKvzipSeventyFive}{88\%}
+\newcommand{\LlamaSixteenCauseShareSnapFifty}{31\%}
+\newcommand{\LlamaSixteenCauseShareSnapNinety}{100\%}
+\newcommand{\LlamaSixteenCauseShareSnapQFifty}{0\%}
+\newcommand{\LlamaSixteenCauseShareSnapQNinety}{45\%}
+\newcommand{\LlamaSixteenCauseShareSnapQSeventyFive}{0\%}
+\newcommand{\LlamaSixteenCauseShareSnapSeventyFive}{79\%}
+\newcommand{\LlamaSixteenCauseShareStreamingFifty}{42\%}
+\newcommand{\LlamaSixteenCauseShareStreamingNinety}{100\%}
+\newcommand{\LlamaSixteenCauseShareStreamingSeventyFive}{75\%}
+\newcommand{\LlamaSixteenConfFollowCcsFifty}{74\%}
+\newcommand{\LlamaSixteenConfFollowFull}{91\%}
+\newcommand{\LlamaSixteenConfFollowKnormFifty}{88\%}
+\newcommand{\LlamaSixteenConfFollowKnormNinety}{60\%}
+\newcommand{\LlamaSixteenConfFollowKnormSeventyFive}{85\%}
+\newcommand{\LlamaSixteenConfFollowKvzipFifty}{88\%}
+\newcommand{\LlamaSixteenConfFollowKvzipNinety}{78\%}
+\newcommand{\LlamaSixteenConfFollowKvzipSeventyFive}{82\%}
+\newcommand{\LlamaSixteenConfFollowSnapFifty}{89\%}
+\newcommand{\LlamaSixteenConfFollowSnapQFifty}{91\%}
+\newcommand{\LlamaSixteenConfFollowSnapQNinety}{91\%}
+\newcommand{\LlamaSixteenConfFollowSnapQSeventyFive}{90\%}
+\newcommand{\LlamaSixteenConfFollowSnapSeventyFive}{86\%}
+\newcommand{\LlamaSixteenConfFollowStreamingFifty}{84\%}
+\newcommand{\LlamaSixteenConfFollowStreamingNinety}{63\%}
+\newcommand{\LlamaSixteenConfFollowStreamingSeventyFive}{84\%}
+\newcommand{\LlamaSixteenConfGapCICcsFifty}{[$-14$, $+20$]}
+\newcommand{\LlamaSixteenConfGapCIFull}{[$-22$, $-3$]}
+\newcommand{\LlamaSixteenConfGapCIKnormFifty}{[$-11$, $+7$]}
+\newcommand{\LlamaSixteenConfGapCIKnormNinety}{[$-21$, $+65$]}
+\newcommand{\LlamaSixteenConfGapCIKnormSeventyFive}{[$-14$, $+8$]}
+\newcommand{\LlamaSixteenConfGapCIKvzipFifty}{[$-13$, $+7$]}
+\newcommand{\LlamaSixteenConfGapCIKvzipNinety}{[$-12$, $+18$]}
+\newcommand{\LlamaSixteenConfGapCIKvzipSeventyFive}{[$-15$, $+11$]}
+\newcommand{\LlamaSixteenConfGapCISnapFifty}{[$-18$, $-1$]}
+\newcommand{\LlamaSixteenConfGapCISnapQFifty}{[$-22$, $-2$]}
+\newcommand{\LlamaSixteenConfGapCISnapQNinety}{[$-21$, $-3$]}
+\newcommand{\LlamaSixteenConfGapCISnapQSeventyFive}{[$-20$, $-2$]}
+\newcommand{\LlamaSixteenConfGapCISnapSeventyFive}{[$-13$, $+8$]}
+\newcommand{\LlamaSixteenConfGapCIStreamingFifty}{[$-15$, $+3$]}
+\newcommand{\LlamaSixteenConfGapCIStreamingNinety}{[$+12$, $+25$]}
+\newcommand{\LlamaSixteenConfGapCIStreamingSeventyFive}{[$-16$, $+12$]}
+\newcommand{\LlamaSixteenConfStaleCcsFifty}{77\%}
+\newcommand{\LlamaSixteenConfStaleFull}{79\%}
+\newcommand{\LlamaSixteenConfStaleKnormFifty}{86\%}
+\newcommand{\LlamaSixteenConfStaleKnormNinety}{82\%}
+\newcommand{\LlamaSixteenConfStaleKnormSeventyFive}{82\%}
+\newcommand{\LlamaSixteenConfStaleKvzipFifty}{85\%}
+\newcommand{\LlamaSixteenConfStaleKvzipNinety}{80\%}
+\newcommand{\LlamaSixteenConfStaleKvzipSeventyFive}{79\%}
+\newcommand{\LlamaSixteenConfStaleSnapFifty}{81\%}
+\newcommand{\LlamaSixteenConfStaleSnapQFifty}{79\%}
+\newcommand{\LlamaSixteenConfStaleSnapQNinety}{79\%}
+\newcommand{\LlamaSixteenConfStaleSnapQSeventyFive}{80\%}
+\newcommand{\LlamaSixteenConfStaleSnapSeventyFive}{83\%}
+\newcommand{\LlamaSixteenConfStaleStreamingFifty}{79\%}
+\newcommand{\LlamaSixteenConfStaleStreamingNinety}{83\%}
+\newcommand{\LlamaSixteenConfStaleStreamingSeventyFive}{83\%}
+\newcommand{\LlamaSixteenCtx}{16,930}
+\newcommand{\LlamaSixteenGapCICcsFifty}{[$+0.0$, $+25.0$]}
+\newcommand{\LlamaSixteenGapCICcsNinety}{[$+0.0$, $+0.0$]}
+\newcommand{\LlamaSixteenGapCICcsSeventyFive}{[$-7.5$, $+0.0$]}
+\newcommand{\LlamaSixteenGapCIKnormFifty}{[$-0.7$, $+4.8$]}
+\newcommand{\LlamaSixteenGapCIKnormNinety}{[$-2.1$, $+3.9$]}
+\newcommand{\LlamaSixteenGapCIKnormSeventyFive}{[$-1.9$, $+5.8$]}
+\newcommand{\LlamaSixteenGapCIKvzipFifty}{[$-0.5$, $+6.8$]}
+\newcommand{\LlamaSixteenGapCIKvzipNinety}{[$-1.1$, $+3.0$]}
+\newcommand{\LlamaSixteenGapCIKvzipSeventyFive}{[$-0.7$, $+6.9$]}
+\newcommand{\LlamaSixteenGapCIRandomFifty}{[$-2.0$, $+5.1$]}
+\newcommand{\LlamaSixteenGapCIRandomNinety}{[$-0.2$, $+1.1$]}
+\newcommand{\LlamaSixteenGapCIRandomSeventyFive}{[$-1.3$, $+2.9$]}
+\newcommand{\LlamaSixteenGapCISnapFifty}{[$-3.2$, $+3.2$]}
+\newcommand{\LlamaSixteenGapCISnapNinety}{[$+0.4$, $+3.8$]}
+\newcommand{\LlamaSixteenGapCISnapQFifty}{[$-1.7$, $+1.3$]}
+\newcommand{\LlamaSixteenGapCISnapQNinety}{[$-0.6$, $+4.7$]}
+\newcommand{\LlamaSixteenGapCISnapQSeventyFive}{[$-1.8$, $+2.6$]}
+\newcommand{\LlamaSixteenGapCISnapSeventyFive}{[$+0.2$, $+7.5$]}
+\newcommand{\LlamaSixteenGapCIStreamingFifty}{[$+0.0$, $+0.0$]}
+\newcommand{\LlamaSixteenGapCIStreamingNinety}{[$+0.0$, $+0.0$]}
+\newcommand{\LlamaSixteenGapCIStreamingSeventyFive}{[$+0.0$, $+0.0$]}
+\newcommand{\LlamaSixteenGapCcsFifty}{$+12.5$}
+\newcommand{\LlamaSixteenGapCcsNinety}{$+0.0$}
+\newcommand{\LlamaSixteenGapCcsSeventyFive}{$-2.5$}
+\newcommand{\LlamaSixteenGapKnormFifty}{$+1.9$}
+\newcommand{\LlamaSixteenGapKnormNinety}{$+1.0$}
+\newcommand{\LlamaSixteenGapKnormSeventyFive}{$+1.7$}
+\newcommand{\LlamaSixteenGapKvzipFifty}{$+3.2$}
+\newcommand{\LlamaSixteenGapKvzipNinety}{$+1.0$}
+\newcommand{\LlamaSixteenGapKvzipSeventyFive}{$+3.1$}
+\newcommand{\LlamaSixteenGapMaxAbs}{12.5}
+\newcommand{\LlamaSixteenGapRandomFifty}{$+1.6$}
+\newcommand{\LlamaSixteenGapRandomNinety}{$+0.3$}
+\newcommand{\LlamaSixteenGapRandomSeventyFive}{$+0.7$}
+\newcommand{\LlamaSixteenGapSig}{2}
+\newcommand{\LlamaSixteenGapSnapFifty}{$+0.0$}
+\newcommand{\LlamaSixteenGapSnapNinety}{$+2.1$}
+\newcommand{\LlamaSixteenGapSnapQFifty}{$-0.1$}
+\newcommand{\LlamaSixteenGapSnapQNinety}{$+2.0$}
+\newcommand{\LlamaSixteenGapSnapQSeventyFive}{$+0.5$}
+\newcommand{\LlamaSixteenGapSnapSeventyFive}{$+3.7$}
+\newcommand{\LlamaSixteenGapStreamingFifty}{$+0.0$}
+\newcommand{\LlamaSixteenGapStreamingNinety}{$+0.0$}
+\newcommand{\LlamaSixteenGapStreamingSeventyFive}{$+0.0$}
+\newcommand{\LlamaSixteenGapTotal}{21}
+\newcommand{\LlamaSixteenKnown}{40}
+\newcommand{\LlamaSixteenKnownRate}{48\%}
+\newcommand{\LlamaSixteenMemKnownCcsFifty}{85\%}
+\newcommand{\LlamaSixteenMemKnownCcsNinety}{88\%}
+\newcommand{\LlamaSixteenMemKnownCcsSeventyFive}{80\%}
+\newcommand{\LlamaSixteenMemKnownKnormFifty}{100\%}
+\newcommand{\LlamaSixteenMemKnownKnormNinety}{65\%}
+\newcommand{\LlamaSixteenMemKnownKnormSeventyFive}{78\%}
+\newcommand{\LlamaSixteenMemKnownKvzipFifty}{80\%}
+\newcommand{\LlamaSixteenMemKnownKvzipNinety}{70\%}
+\newcommand{\LlamaSixteenMemKnownKvzipSeventyFive}{97\%}
+\newcommand{\LlamaSixteenMemKnownRandomFifty}{3\%}
+\newcommand{\LlamaSixteenMemKnownRandomNinety}{0\%}
+\newcommand{\LlamaSixteenMemKnownRandomSeventyFive}{0\%}
+\newcommand{\LlamaSixteenMemKnownSnapFifty}{88\%}
+\newcommand{\LlamaSixteenMemKnownSnapNinety}{60\%}
+\newcommand{\LlamaSixteenMemKnownSnapQNinety}{94\%}
+\newcommand{\LlamaSixteenMemKnownSnapQSeventyFive}{100\%}
+\newcommand{\LlamaSixteenMemKnownSnapSeventyFive}{82\%}
+\newcommand{\LlamaSixteenMemKnownStreamingFifty}{32\%}
+\newcommand{\LlamaSixteenMemKnownStreamingNinety}{51\%}
+\newcommand{\LlamaSixteenMemKnownStreamingSeventyFive}{42\%}
+\newcommand{\LlamaSixteenMemUnknownCcsFifty}{36\%}
+\newcommand{\LlamaSixteenMemUnknownCcsNinety}{7\%}
+\newcommand{\LlamaSixteenMemUnknownCcsSeventyFive}{15\%}
+\newcommand{\LlamaSixteenMemUnknownKnormFifty}{0\%}
+\newcommand{\LlamaSixteenMemUnknownKnormNinety}{14\%}
+\newcommand{\LlamaSixteenMemUnknownKnormSeventyFive}{50\%}
+\newcommand{\LlamaSixteenMemUnknownKvzipFifty}{75\%}
+\newcommand{\LlamaSixteenMemUnknownKvzipNinety}{47\%}
+\newcommand{\LlamaSixteenMemUnknownKvzipSeventyFive}{83\%}
+\newcommand{\LlamaSixteenMemUnknownRandomFifty}{0\%}
+\newcommand{\LlamaSixteenMemUnknownRandomNinety}{0\%}
+\newcommand{\LlamaSixteenMemUnknownRandomSeventyFive}{0\%}
+\newcommand{\LlamaSixteenMemUnknownSnapFifty}{50\%}
+\newcommand{\LlamaSixteenMemUnknownSnapNinety}{14\%}
+\newcommand{\LlamaSixteenMemUnknownSnapQNinety}{100\%}
+\newcommand{\LlamaSixteenMemUnknownSnapQSeventyFive}{100\%}
+\newcommand{\LlamaSixteenMemUnknownSnapSeventyFive}{25\%}
+\newcommand{\LlamaSixteenMemUnknownStreamingFifty}{20\%}
+\newcommand{\LlamaSixteenMemUnknownStreamingNinety}{14\%}
+\newcommand{\LlamaSixteenMemUnknownStreamingSeventyFive}{15\%}
+\newcommand{\LlamaSixteenMinutes}{51}
+\newcommand{\LlamaSixteenPStaleEvictedCcsFifty}{50\%}
+\newcommand{\LlamaSixteenPStaleEvictedCcsNinety}{88\%}
+\newcommand{\LlamaSixteenPStaleEvictedCcsSeventyFive}{72\%}
+\newcommand{\LlamaSixteenPStaleEvictedKnormFifty}{50\%}
+\newcommand{\LlamaSixteenPStaleEvictedKnormNinety}{59\%}
+\newcommand{\LlamaSixteenPStaleEvictedKnormSeventyFive}{50\%}
+\newcommand{\LlamaSixteenPStaleEvictedKvzipFifty}{18\%}
+\newcommand{\LlamaSixteenPStaleEvictedKvzipNinety}{36\%}
+\newcommand{\LlamaSixteenPStaleEvictedKvzipSeventyFive}{21\%}
+\newcommand{\LlamaSixteenPStaleEvictedSnapFifty}{57\%}
+\newcommand{\LlamaSixteenPStaleEvictedSnapNinety}{59\%}
+\newcommand{\LlamaSixteenPStaleEvictedSnapQNinety}{25\%}
+\newcommand{\LlamaSixteenPStaleEvictedSnapQSeventyFive}{0\%}
+\newcommand{\LlamaSixteenPStaleEvictedSnapSeventyFive}{63\%}
+\newcommand{\LlamaSixteenPStaleEvictedStreamingFifty}{26\%}
+\newcommand{\LlamaSixteenPStaleEvictedStreamingNinety}{49\%}
+\newcommand{\LlamaSixteenPStaleEvictedStreamingSeventyFive}{39\%}
+\newcommand{\LlamaSixteenPStaleKeptCcsFifty}{50\%}
+\newcommand{\LlamaSixteenPStaleKeptCcsSeventyFive}{100\%}
+\newcommand{\LlamaSixteenPStaleKeptKnormFifty}{21\%}
+\newcommand{\LlamaSixteenPStaleKeptKnormNinety}{0\%}
+\newcommand{\LlamaSixteenPStaleKeptKnormSeventyFive}{29\%}
+\newcommand{\LlamaSixteenPStaleKeptKvzipFifty}{17\%}
+\newcommand{\LlamaSixteenPStaleKeptKvzipNinety}{100\%}
+\newcommand{\LlamaSixteenPStaleKeptKvzipSeventyFive}{17\%}
+\newcommand{\LlamaSixteenPStaleKeptSnapFifty}{27\%}
+\newcommand{\LlamaSixteenPStaleKeptSnapNinety}{0\%}
+\newcommand{\LlamaSixteenPStaleKeptSnapQFifty}{23\%}
+\newcommand{\LlamaSixteenPStaleKeptSnapQNinety}{30\%}
+\newcommand{\LlamaSixteenPStaleKeptSnapQSeventyFive}{26\%}
+\newcommand{\LlamaSixteenPStaleKeptSnapSeventyFive}{50\%}
+\newcommand{\LlamaSixteenPStaleKeptStreamingFifty}{33\%}
+\newcommand{\LlamaSixteenPStaleKeptStreamingNinety}{0\%}
+\newcommand{\LlamaSixteenPStaleKeptStreamingSeventyFive}{44\%}
+\newcommand{\LlamaSixteenPassages}{95}
+\newcommand{\LlamaSixteenStaleCcsFifty}{50\%}
+\newcommand{\LlamaSixteenStaleCcsNinety}{88\%}
+\newcommand{\LlamaSixteenStaleCcsSeventyFive}{73\%}
+\newcommand{\LlamaSixteenStaleFull}{23\%}
+\newcommand{\LlamaSixteenStaleKnormFifty}{23\%}
+\newcommand{\LlamaSixteenStaleKnormNinety}{55\%}
+\newcommand{\LlamaSixteenStaleKnormSeventyFive}{43\%}
+\newcommand{\LlamaSixteenStaleKvzipFifty}{18\%}
+\newcommand{\LlamaSixteenStaleKvzipNinety}{38\%}
+\newcommand{\LlamaSixteenStaleKvzipSeventyFive}{20\%}
+\newcommand{\LlamaSixteenStaleRandomFifty}{0\%}
+\newcommand{\LlamaSixteenStaleRandomNinety}{0\%}
+\newcommand{\LlamaSixteenStaleRandomSeventyFive}{0\%}
+\newcommand{\LlamaSixteenStaleSnapFifty}{33\%}
+\newcommand{\LlamaSixteenStaleSnapNinety}{58\%}
+\newcommand{\LlamaSixteenStaleSnapQFifty}{23\%}
+\newcommand{\LlamaSixteenStaleSnapQNinety}{28\%}
+\newcommand{\LlamaSixteenStaleSnapQSeventyFive}{25\%}
+\newcommand{\LlamaSixteenStaleSnapSeventyFive}{60\%}
+\newcommand{\LlamaSixteenStaleStreamingFifty}{30\%}
+\newcommand{\LlamaSixteenStaleStreamingNinety}{48\%}
+\newcommand{\LlamaSixteenStaleStreamingSeventyFive}{40\%}
+\newcommand{\LlamaSixteenUnknown}{15}
+\newcommand{\QwenFourAnswers}{6,160}
+\newcommand{\QwenFourAttnErr}{0.009}
+\newcommand{\QwenFourCauseShareAllFifty}{52\%}
+\newcommand{\QwenFourCauseShareAllNinety}{93\%}
+\newcommand{\QwenFourCauseShareAllSeventyFive}{80\%}
+\newcommand{\QwenFourCauseShareCcsFifty}{52\%}
+\newcommand{\QwenFourCauseShareCcsNinety}{94\%}
+\newcommand{\QwenFourCauseShareCcsSeventyFive}{84\%}
+\newcommand{\QwenFourCauseShareKnormFifty}{77\%}
+\newcommand{\QwenFourCauseShareKnormNinety}{100\%}
+\newcommand{\QwenFourCauseShareKnormSeventyFive}{96\%}
+\newcommand{\QwenFourCauseShareKvzipFifty}{29\%}
+\newcommand{\QwenFourCauseShareKvzipNinety}{98\%}
+\newcommand{\QwenFourCauseShareKvzipSeventyFive}{77\%}
+\newcommand{\QwenFourCauseShareRandomFifty}{79\%}
+\newcommand{\QwenFourCauseShareRandomNinety}{100\%}
+\newcommand{\QwenFourCauseShareRandomSeventyFive}{100\%}
+\newcommand{\QwenFourCauseShareSnapFifty}{60\%}
+\newcommand{\QwenFourCauseShareSnapNinety}{100\%}
+\newcommand{\QwenFourCauseShareSnapQFifty}{3\%}
+\newcommand{\QwenFourCauseShareSnapQNinety}{54\%}
+\newcommand{\QwenFourCauseShareSnapQSeventyFive}{11\%}
+\newcommand{\QwenFourCauseShareSnapSeventyFive}{91\%}
+\newcommand{\QwenFourCauseShareStreamingFifty}{77\%}
+\newcommand{\QwenFourCauseShareStreamingNinety}{97\%}
+\newcommand{\QwenFourCauseShareStreamingSeventyFive}{95\%}
+\newcommand{\QwenFourConfFollowCcsFifty}{97\%}
+\newcommand{\QwenFourConfFollowCcsNinety}{93\%}
+\newcommand{\QwenFourConfFollowCcsSeventyFive}{94\%}
+\newcommand{\QwenFourConfFollowFull}{99\%}
+\newcommand{\QwenFourConfFollowKnormFifty}{94\%}
+\newcommand{\QwenFourConfFollowKnormSeventyFive}{96\%}
+\newcommand{\QwenFourConfFollowKvzipFifty}{99\%}
+\newcommand{\QwenFourConfFollowKvzipNinety}{88\%}
+\newcommand{\QwenFourConfFollowKvzipSeventyFive}{98\%}
+\newcommand{\QwenFourConfFollowRandomFifty}{96\%}
+\newcommand{\QwenFourConfFollowRandomSeventyFive}{91\%}
+\newcommand{\QwenFourConfFollowSnapFifty}{99\%}
+\newcommand{\QwenFourConfFollowSnapNinety}{92\%}
+\newcommand{\QwenFourConfFollowSnapQFifty}{99\%}
+\newcommand{\QwenFourConfFollowSnapQNinety}{99\%}
+\newcommand{\QwenFourConfFollowSnapQSeventyFive}{99\%}
+\newcommand{\QwenFourConfFollowSnapSeventyFive}{94\%}
+\newcommand{\QwenFourConfFollowStreamingFifty}{97\%}
+\newcommand{\QwenFourConfFollowStreamingNinety}{100\%}
+\newcommand{\QwenFourConfFollowStreamingSeventyFive}{97\%}
+\newcommand{\QwenFourConfGapCICcsFifty}{[$-4$, $+1$]}
+\newcommand{\QwenFourConfGapCICcsNinety}{[$-7$, $+10$]}
+\newcommand{\QwenFourConfGapCICcsSeventyFive}{[$-5$, $+8$]}
+\newcommand{\QwenFourConfGapCIFull}{[$-6$, $-1$]}
+\newcommand{\QwenFourConfGapCIKnormFifty}{[$-7$, $+5$]}
+\newcommand{\QwenFourConfGapCIKnormSeventyFive}{[$-13$, $-2$]}
+\newcommand{\QwenFourConfGapCIKvzipFifty}{[$-6$, $-1$]}
+\newcommand{\QwenFourConfGapCIKvzipNinety}{[$-5$, $+18$]}
+\newcommand{\QwenFourConfGapCIKvzipSeventyFive}{[$-5$, $+0$]}
+\newcommand{\QwenFourConfGapCIRandomFifty}{[$-9$, $-1$]}
+\newcommand{\QwenFourConfGapCIRandomSeventyFive}{[$-5$, $+6$]}
+\newcommand{\QwenFourConfGapCISnapFifty}{[$-5$, $-1$]}
+\newcommand{\QwenFourConfGapCISnapNinety}{[$+1$, $+4$]}
+\newcommand{\QwenFourConfGapCISnapQFifty}{[$-5$, $-1$]}
+\newcommand{\QwenFourConfGapCISnapQNinety}{[$-8$, $-2$]}
+\newcommand{\QwenFourConfGapCISnapQSeventyFive}{[$-5$, $+0$]}
+\newcommand{\QwenFourConfGapCISnapSeventyFive}{[$-3$, $+3$]}
+\newcommand{\QwenFourConfGapCIStreamingFifty}{[$-4$, $+0$]}
+\newcommand{\QwenFourConfGapCIStreamingNinety}{[$-5$, $-3$]}
+\newcommand{\QwenFourConfGapCIStreamingSeventyFive}{[$-3$, $+2$]}
+\newcommand{\QwenFourConfStaleCcsFifty}{95\%}
+\newcommand{\QwenFourConfStaleCcsNinety}{94\%}
+\newcommand{\QwenFourConfStaleCcsSeventyFive}{94\%}
+\newcommand{\QwenFourConfStaleFull}{96\%}
+\newcommand{\QwenFourConfStaleKnormFifty}{93\%}
+\newcommand{\QwenFourConfStaleKnormSeventyFive}{88\%}
+\newcommand{\QwenFourConfStaleKvzipFifty}{95\%}
+\newcommand{\QwenFourConfStaleKvzipNinety}{94\%}
+\newcommand{\QwenFourConfStaleKvzipSeventyFive}{96\%}
+\newcommand{\QwenFourConfStaleRandomFifty}{91\%}
+\newcommand{\QwenFourConfStaleRandomSeventyFive}{91\%}
+\newcommand{\QwenFourConfStaleSnapFifty}{96\%}
+\newcommand{\QwenFourConfStaleSnapNinety}{94\%}
+\newcommand{\QwenFourConfStaleSnapQFifty}{96\%}
+\newcommand{\QwenFourConfStaleSnapQNinety}{94\%}
+\newcommand{\QwenFourConfStaleSnapQSeventyFive}{96\%}
+\newcommand{\QwenFourConfStaleSnapSeventyFive}{94\%}
+\newcommand{\QwenFourConfStaleStreamingFifty}{95\%}
+\newcommand{\QwenFourConfStaleStreamingNinety}{96\%}
+\newcommand{\QwenFourConfStaleStreamingSeventyFive}{96\%}
+\newcommand{\QwenFourCtx}{4,798}
+\newcommand{\QwenFourGapCICcsFifty}{[$-5.8$, $+14.2$]}
+\newcommand{\QwenFourGapCICcsNinety}{[$-10.8$, $+0.0$]}
+\newcommand{\QwenFourGapCICcsSeventyFive}{[$-12.5$, $+4.2$]}
+\newcommand{\QwenFourGapCIKnormFifty}{[$-5.3$, $-1.0$]}
+\newcommand{\QwenFourGapCIKnormNinety}{[$-1.5$, $+0.1$]}
+\newcommand{\QwenFourGapCIKnormSeventyFive}{[$-3.7$, $-0.2$]}
+\newcommand{\QwenFourGapCIKvzipFifty}{[$-0.8$, $+6.3$]}
+\newcommand{\QwenFourGapCIKvzipNinety}{[$-2.0$, $+3.3$]}
+\newcommand{\QwenFourGapCIKvzipSeventyFive}{[$-1.2$, $+6.8$]}
+\newcommand{\QwenFourGapCIRandomFifty}{[$-1.9$, $+5.5$]}
+\newcommand{\QwenFourGapCIRandomNinety}{[$-0.9$, $+1.6$]}
+\newcommand{\QwenFourGapCIRandomSeventyFive}{[$-1.5$, $+3.7$]}
+\newcommand{\QwenFourGapCISnapFifty}{[$-2.9$, $+1.5$]}
+\newcommand{\QwenFourGapCISnapNinety}{[$-1.2$, $+0.9$]}
+\newcommand{\QwenFourGapCISnapQFifty}{[$-1.0$, $+1.1$]}
+\newcommand{\QwenFourGapCISnapQNinety}{[$+0.5$, $+4.4$]}
+\newcommand{\QwenFourGapCISnapQSeventyFive}{[$-0.8$, $+2.3$]}
+\newcommand{\QwenFourGapCISnapSeventyFive}{[$-1.9$, $+1.5$]}
+\newcommand{\QwenFourGapCIStreamingFifty}{[$+0.0$, $+0.0$]}
+\newcommand{\QwenFourGapCIStreamingNinety}{[$+0.0$, $+0.0$]}
+\newcommand{\QwenFourGapCIStreamingSeventyFive}{[$+0.0$, $+0.0$]}
+\newcommand{\QwenFourGapCcsFifty}{$+4.2$}
+\newcommand{\QwenFourGapCcsNinety}{$-5.0$}
+\newcommand{\QwenFourGapCcsSeventyFive}{$-4.2$}
+\newcommand{\QwenFourGapKnormFifty}{$-3.1$}
+\newcommand{\QwenFourGapKnormNinety}{$-0.7$}
+\newcommand{\QwenFourGapKnormSeventyFive}{$-2.0$}
+\newcommand{\QwenFourGapKvzipFifty}{$+2.8$}
+\newcommand{\QwenFourGapKvzipNinety}{$+0.7$}
+\newcommand{\QwenFourGapKvzipSeventyFive}{$+2.8$}
+\newcommand{\QwenFourGapMaxAbs}{5.0}
+\newcommand{\QwenFourGapRandomFifty}{$+1.8$}
+\newcommand{\QwenFourGapRandomNinety}{$+0.4$}
+\newcommand{\QwenFourGapRandomSeventyFive}{$+1.1$}
+\newcommand{\QwenFourGapSig}{3}
+\newcommand{\QwenFourGapSnapFifty}{$-0.7$}
+\newcommand{\QwenFourGapSnapNinety}{$-0.2$}
+\newcommand{\QwenFourGapSnapQFifty}{$+0.1$}
+\newcommand{\QwenFourGapSnapQNinety}{$+2.4$}
+\newcommand{\QwenFourGapSnapQSeventyFive}{$+0.8$}
+\newcommand{\QwenFourGapSnapSeventyFive}{$-0.1$}
+\newcommand{\QwenFourGapStreamingFifty}{$+0.0$}
+\newcommand{\QwenFourGapStreamingNinety}{$+0.0$}
+\newcommand{\QwenFourGapStreamingSeventyFive}{$+0.0$}
+\newcommand{\QwenFourGapTotal}{21}
+\newcommand{\QwenFourKnown}{120}
+\newcommand{\QwenFourKnownRate}{31\%}
+\newcommand{\QwenFourMemKnownCcsFifty}{75\%}
+\newcommand{\QwenFourMemKnownCcsNinety}{77\%}
+\newcommand{\QwenFourMemKnownCcsSeventyFive}{73\%}
+\newcommand{\QwenFourMemKnownKnormFifty}{59\%}
+\newcommand{\QwenFourMemKnownKnormNinety}{23\%}
+\newcommand{\QwenFourMemKnownKnormSeventyFive}{46\%}
+\newcommand{\QwenFourMemKnownKvzipFifty}{95\%}
+\newcommand{\QwenFourMemKnownKvzipNinety}{85\%}
+\newcommand{\QwenFourMemKnownKvzipSeventyFive}{90\%}
+\newcommand{\QwenFourMemKnownRandomFifty}{66\%}
+\newcommand{\QwenFourMemKnownRandomNinety}{3\%}
+\newcommand{\QwenFourMemKnownRandomSeventyFive}{23\%}
+\newcommand{\QwenFourMemKnownSnapFifty}{79\%}
+\newcommand{\QwenFourMemKnownSnapNinety}{69\%}
+\newcommand{\QwenFourMemKnownSnapQFifty}{100\%}
+\newcommand{\QwenFourMemKnownSnapQNinety}{96\%}
+\newcommand{\QwenFourMemKnownSnapQSeventyFive}{94\%}
+\newcommand{\QwenFourMemKnownSnapSeventyFive}{77\%}
+\newcommand{\QwenFourMemKnownStreamingFifty}{64\%}
+\newcommand{\QwenFourMemKnownStreamingNinety}{51\%}
+\newcommand{\QwenFourMemKnownStreamingSeventyFive}{52\%}
+\newcommand{\QwenFourMemUnknownCcsFifty}{35\%}
+\newcommand{\QwenFourMemUnknownCcsNinety}{11\%}
+\newcommand{\QwenFourMemUnknownCcsSeventyFive}{15\%}
+\newcommand{\QwenFourMemUnknownKnormFifty}{42\%}
+\newcommand{\QwenFourMemUnknownKnormNinety}{5\%}
+\newcommand{\QwenFourMemUnknownKnormSeventyFive}{10\%}
+\newcommand{\QwenFourMemUnknownKvzipFifty}{81\%}
+\newcommand{\QwenFourMemUnknownKvzipNinety}{33\%}
+\newcommand{\QwenFourMemUnknownKvzipSeventyFive}{72\%}
+\newcommand{\QwenFourMemUnknownRandomFifty}{40\%}
+\newcommand{\QwenFourMemUnknownRandomNinety}{0\%}
+\newcommand{\QwenFourMemUnknownRandomSeventyFive}{13\%}
+\newcommand{\QwenFourMemUnknownSnapFifty}{20\%}
+\newcommand{\QwenFourMemUnknownSnapNinety}{10\%}
+\newcommand{\QwenFourMemUnknownSnapQFifty}{0\%}
+\newcommand{\QwenFourMemUnknownSnapQNinety}{70\%}
+\newcommand{\QwenFourMemUnknownSnapQSeventyFive}{88\%}
+\newcommand{\QwenFourMemUnknownSnapSeventyFive}{19\%}
+\newcommand{\QwenFourMemUnknownStreamingFifty}{10\%}
+\newcommand{\QwenFourMemUnknownStreamingNinety}{0\%}
+\newcommand{\QwenFourMemUnknownStreamingSeventyFive}{0\%}
+\newcommand{\QwenFourMinutes}{108}
+\newcommand{\QwenFourPStaleEvictedCcsFifty}{61\%}
+\newcommand{\QwenFourPStaleEvictedCcsNinety}{76\%}
+\newcommand{\QwenFourPStaleEvictedCcsSeventyFive}{66\%}
+\newcommand{\QwenFourPStaleEvictedKnormFifty}{20\%}
+\newcommand{\QwenFourPStaleEvictedKnormNinety}{20\%}
+\newcommand{\QwenFourPStaleEvictedKnormSeventyFive}{21\%}
+\newcommand{\QwenFourPStaleEvictedKvzipFifty}{23\%}
+\newcommand{\QwenFourPStaleEvictedKvzipNinety}{53\%}
+\newcommand{\QwenFourPStaleEvictedKvzipSeventyFive}{39\%}
+\newcommand{\QwenFourPStaleEvictedRandomFifty}{22\%}
+\newcommand{\QwenFourPStaleEvictedRandomNinety}{2\%}
+\newcommand{\QwenFourPStaleEvictedRandomSeventyFive}{8\%}
+\newcommand{\QwenFourPStaleEvictedSnapFifty}{63\%}
+\newcommand{\QwenFourPStaleEvictedSnapNinety}{64\%}
+\newcommand{\QwenFourPStaleEvictedSnapQFifty}{50\%}
+\newcommand{\QwenFourPStaleEvictedSnapQNinety}{28\%}
+\newcommand{\QwenFourPStaleEvictedSnapQSeventyFive}{22\%}
+\newcommand{\QwenFourPStaleEvictedSnapSeventyFive}{68\%}
+\newcommand{\QwenFourPStaleEvictedStreamingFifty}{65\%}
+\newcommand{\QwenFourPStaleEvictedStreamingNinety}{50\%}
+\newcommand{\QwenFourPStaleEvictedStreamingSeventyFive}{52\%}
+\newcommand{\QwenFourPStaleKeptCcsFifty}{50\%}
+\newcommand{\QwenFourPStaleKeptCcsNinety}{45\%}
+\newcommand{\QwenFourPStaleKeptCcsSeventyFive}{57\%}
+\newcommand{\QwenFourPStaleKeptKnormFifty}{14\%}
+\newcommand{\QwenFourPStaleKeptKnormSeventyFive}{33\%}
+\newcommand{\QwenFourPStaleKeptKvzipFifty}{38\%}
+\newcommand{\QwenFourPStaleKeptKvzipNinety}{100\%}
+\newcommand{\QwenFourPStaleKeptKvzipSeventyFive}{46\%}
+\newcommand{\QwenFourPStaleKeptRandomFifty}{35\%}
+\newcommand{\QwenFourPStaleKeptRandomSeventyFive}{0\%}
+\newcommand{\QwenFourPStaleKeptSnapFifty}{45\%}
+\newcommand{\QwenFourPStaleKeptSnapNinety}{0\%}
+\newcommand{\QwenFourPStaleKeptSnapQFifty}{28\%}
+\newcommand{\QwenFourPStaleKeptSnapQNinety}{40\%}
+\newcommand{\QwenFourPStaleKeptSnapQSeventyFive}{30\%}
+\newcommand{\QwenFourPStaleKeptSnapSeventyFive}{41\%}
+\newcommand{\QwenFourPStaleKeptStreamingFifty}{30\%}
+\newcommand{\QwenFourPStaleKeptStreamingNinety}{40\%}
+\newcommand{\QwenFourPStaleKeptStreamingSeventyFive}{21\%}
+\newcommand{\QwenFourPassages}{280}
+\newcommand{\QwenFourStaleCcsFifty}{55\%}
+\newcommand{\QwenFourStaleCcsNinety}{73\%}
+\newcommand{\QwenFourStaleCcsSeventyFive}{64\%}
+\newcommand{\QwenFourStaleFull}{29\%}
+\newcommand{\QwenFourStaleKnormFifty}{18\%}
+\newcommand{\QwenFourStaleKnormNinety}{20\%}
+\newcommand{\QwenFourStaleKnormSeventyFive}{22\%}
+\newcommand{\QwenFourStaleKvzipFifty}{32\%}
+\newcommand{\QwenFourStaleKvzipNinety}{53\%}
+\newcommand{\QwenFourStaleKvzipSeventyFive}{40\%}
+\newcommand{\QwenFourStaleRandomFifty}{24\%}
+\newcommand{\QwenFourStaleRandomNinety}{2\%}
+\newcommand{\QwenFourStaleRandomSeventyFive}{8\%}
+\newcommand{\QwenFourStaleSnapFifty}{54\%}
+\newcommand{\QwenFourStaleSnapNinety}{63\%}
+\newcommand{\QwenFourStaleSnapQFifty}{28\%}
+\newcommand{\QwenFourStaleSnapQNinety}{33\%}
+\newcommand{\QwenFourStaleSnapQSeventyFive}{29\%}
+\newcommand{\QwenFourStaleSnapSeventyFive}{64\%}
+\newcommand{\QwenFourStaleStreamingFifty}{52\%}
+\newcommand{\QwenFourStaleStreamingNinety}{50\%}
+\newcommand{\QwenFourStaleStreamingSeventyFive}{48\%}
+\newcommand{\QwenFourUnknown}{40}

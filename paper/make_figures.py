@@ -16,6 +16,10 @@ RUNS = {"llama31_8b_4k": "Llama 3.1 8B, 4k tokens", "llama31_8b_16k": "Llama 3.1
 NAMES = {"full": "No eviction", "random": "Random", "streaming": "StreamingLLM", "knorm": "Key norm",
          "snapkv": "SnapKV", "snapkv_q": "SnapKV + question", "kvzip": "KVzip", "ccs": "Counter-causal"}
 ORDER = ["random", "streaming", "knorm", "snapkv", "snapkv_q", "kvzip", "ccs"]
+TAGS = {"llama31_8b_4k": "LlamaFour", "llama31_8b_16k": "LlamaSixteen", "qwen3_8b_4k": "QwenFour"}
+METHOD_TAGS = {"full": "Full", "random": "Random", "streaming": "Streaming", "knorm": "Knorm", "snapkv": "Snap",
+               "snapkv_q": "SnapQ", "kvzip": "Kvzip", "ccs": "Ccs"}
+RATIO_TAGS = {0.0: "", 0.5: "Fifty", 0.75: "SeventyFive", 0.9: "Ninety"}
 COLORS = {"snapkv": "#257de0", "snapkv_q": "#f47230", "kvzip": "#00b894", "knorm": "#f2a600",
           "streaming": "#ee7fac", "random": "#008a17", "ccs": "#6a4ce2"}
 MARKERS = {"snapkv": "o", "snapkv_q": "s", "kvzip": "D", "knorm": "^", "streaming": "v", "random": "X", "ccs": "P"}
@@ -151,7 +155,8 @@ def fig_memory(runs, path, ratio=0.75):
             k, u = 100 * r["acc_known"], 100 * r["acc_unknown"]
             ax.plot([u, k], [i, i], color=GRID, lw=2.4, solid_capstyle="round", zorder=1)
             ax.plot(u, i, "o", ms=4.2, color="#9a9a9a", mec="white", mew=0.5, zorder=2, label="No memory" if i == 0 else None)
-            ax.plot(k, i, "o", ms=4.2, color=COLORS["snapkv"], mec="white", mew=0.5, zorder=3, label="Agrees with memory" if i == 0 else None)
+            ax.plot(k, i, "o", ms=4.2, color=COLORS["snapkv"], mec="white", mew=0.5, zorder=3,
+                    label="Agrees with memory" if i == 0 else None)
         ax.set_title(RUNS[name], color=INK)
         ax.set_xlim(-3, 103)
         ax.grid(axis="x", color=GRID, lw=0.6)
@@ -352,9 +357,8 @@ def table_runs(runs, path):
 
 def numbers(runs, path):
     out = {}
-    tag = {"llama31_8b_4k": "LlamaFour", "llama31_8b_16k": "LlamaSixteen", "qwen3_8b_4k": "QwenFour"}
     for name, s in runs.items():
-        t = tag[name]
+        t = TAGS[name]
         if "n_known" in s:
             out[f"{t}Known"] = str(s["n_known"])
             out[f"{t}Unknown"] = str(s["n_unknown"])
@@ -371,9 +375,9 @@ def numbers(runs, path):
         out[f"{t}GapTotal"] = str(len(gaps))
         out[f"{t}GapMaxAbs"] = f"{fixed(max(abs(100 * g['gap']) for g in gaps), 1)}"
         for m in ORDER:
-            mm = {"random": "Random", "streaming": "Streaming", "knorm": "Knorm", "snapkv": "Snap", "snapkv_q": "SnapQ", "kvzip": "Kvzip", "ccs": "Ccs"}[m]
+            mm = METHOD_TAGS[m]
             for r in (0.5, 0.75, 0.9):
-                rr = {0.5: "Fifty", 0.75: "SeventyFive", 0.9: "Ninety"}[r]
+                rr = RATIO_TAGS[r]
                 x = one(s, "stale", method=m, ratio=r)
                 if x:
                     out[f"{t}Stale{mm}{rr}"] = pct(x["stale"]) + "\\%"
@@ -393,16 +397,15 @@ def numbers(runs, path):
                     if c["p_stale_if_kept"] is not None and not np.isnan(c["p_stale_if_kept"]):
                         out[f"{t}PStaleKept{mm}{rr}"] = pct(c["p_stale_if_kept"]) + "\\%"
         for r in (0.5, 0.75, 0.9):
-            rr = {0.5: "Fifty", 0.75: "SeventyFive", 0.9: "Ninety"}[r]
+            rr = RATIO_TAGS[r]
             cs = [c for c in rows(s, "causes", ratio=r) if c["method"] != "random"]
             n, ev = sum(c["stale_n"] for c in cs), sum(c["stale_evicted"] for c in cs)
             if n:
                 out[f"{t}CauseShareAll{rr}"] = pct(ev / n) + "\\%"
         for m in ["full"] + ORDER:
-            mm = {"full": "Full", "random": "Random", "streaming": "Streaming", "knorm": "Knorm", "snapkv": "Snap",
-                  "snapkv_q": "SnapQ", "kvzip": "Kvzip", "ccs": "Ccs"}[m]
+            mm = METHOD_TAGS[m]
             for r in ((0.0,) if m == "full" else (0.5, 0.75, 0.9)):
-                rr = {0.0: "", 0.5: "Fifty", 0.75: "SeventyFive", 0.9: "Ninety"}[r]
+                rr = RATIO_TAGS[r]
                 c = one(s, "confidence", method=m, ratio=r)
                 if c and c["n_stale"] and c["n_follow"]:
                     out[f"{t}ConfStale{mm}{rr}"] = pct(c["conf_stale"]) + "\\%"

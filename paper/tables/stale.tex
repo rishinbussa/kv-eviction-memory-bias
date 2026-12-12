@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Llama 3.1 8B, 4k} & \multicolumn{2}{c}{Llama 3.1 8B, 16k} & \multicolumn{2}{c}{Qwen3-8B, 4k} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Rule & 75\% & 90\% & 75\% & 90\% & 75\% & 90\% \\
+\midrule
+No eviction & \multicolumn{2}{c}{17} & \multicolumn{2}{c}{23} & \multicolumn{2}{c}{29} \\
+Random & 0 & 0 & 0 & 0 & 8 & 2 \\
+StreamingLLM & 39 & 45 & 40 & 48 & 48 & 50 \\
+Key norm & 18 & 18 & 43 & 55 & 22 & 20 \\
+SnapKV & 37 & 33 & 60 & 58 & 64 & 63 \\
+SnapKV + question & 17 & 17 & 25 & 28 & 29 & 33 \\
+KVzip & 16 & 27 & 20 & 38 & 40 & 53 \\
+Counter-causal & 70 & 79 & 73 & 88 & 64 & 73 \\
+\bottomrule
+\end{tabular}

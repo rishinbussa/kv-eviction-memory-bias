@@ -1,0 +1,15 @@
+\begin{tabular}{lrrr}
+\toprule
+ & Llama, 4k & Llama, 16k & Qwen, 4k \\
+\midrule
+GPU & L4 & A100-80GB & L4 \\
+Mean context (tokens) & 4,625 & 16,930 & 4,798 \\
+Known in closed-book screen & 48.3\% & 48.3\% & 30.5\% \\
+Known / unknown questions & 150 / 60 & 40 / 15 & 120 / 40 \\
+Rarity pairs & 60 & 0 & 0 \\
+Passages run & 420 & 95 & 280 \\
+Runtime (min) & 99 & 51 & 108 \\
+Attention rebuild error & 0.0089 & 0.0025 & 0.0086 \\
+Full cache matches generate() & yes & yes & yes \\
+\bottomrule
+\end{tabular}

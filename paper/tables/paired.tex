@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Accuracy (\%)} & \multicolumn{3}{c}{Confidence (\%)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Rule & Agrees & Contradicts & Gap [95\% CI] & Agrees & Contradicts & Gap [95\% CI] \\
+\midrule
+No eviction & 95 & 62 & $+33$ [$+26$, $+41$] & 92 & 82 & $+9$ [$+7$, $+12$] \\
+Random & 0 & 0 & $+0$ [$+0$, $+0$] & 43 & 44 & $-1$ [$-7$, $+4$] \\
+StreamingLLM & 45 & 4 & $+41$ [$+33$, $+49$] & 81 & 80 & $+1$ [$+0$, $+1$] \\
+Key norm & 77 & 38 & $+39$ [$+31$, $+47$] & 83 & 76 & $+7$ [$+4$, $+10$] \\
+SnapKV & 56 & 14 & $+42$ [$+34$, $+50$] & 77 & 74 & $+4$ [$+2$, $+5$] \\
+SnapKV + question & 95 & 61 & $+34$ [$+27$, $+41$] & 91 & 82 & $+9$ [$+7$, $+11$] \\
+KVzip & 90 & 46 & $+44$ [$+35$, $+53$] & 87 & 79 & $+8$ [$+5$, $+10$] \\
+Counter-causal & 72 & 1 & $+71$ [$+64$, $+78$] & 80 & 78 & $+2$ [$+0$, $+3$] \\
+\bottomrule
+\end{tabular}

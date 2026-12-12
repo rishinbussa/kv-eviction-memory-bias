@@ -1,0 +1,26 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Rule & Evicted & Stale & Fact evicted & $P(\text{stale}\mid\text{evicted})$ & $P(\text{stale}\mid\text{kept})$ \\
+\midrule
+StreamingLLM & 50\% & 49 & 38/49 & 38 & 22 \\
+Key norm & 50\% & 19 & 1/19 & 20 & 12 \\
+SnapKV & 50\% & 50 & 22/50 & 48 & 27 \\
+SnapKV + question & 50\% & 25 & 0/25 & -- & 17 \\
+KVzip & 50\% & 22 & 8/22 & 21 & 13 \\
+Counter-causal & 50\% & 78 & 64/78 & 59 & 33 \\
+\addlinespace
+StreamingLLM & 75\% & 58 & 56/58 & 42 & 12 \\
+Key norm & 75\% & 27 & 19/27 & 28 & 10 \\
+SnapKV & 75\% & 55 & 50/55 & 42 & 17 \\
+SnapKV + question & 75\% & 26 & 3/26 & 25 & 17 \\
+KVzip & 75\% & 24 & 22/24 & 17 & 8 \\
+Counter-causal & 75\% & 105 & 104/105 & 70 & 100 \\
+\addlinespace
+StreamingLLM & 90\% & 67 & 67/67 & 46 & 0 \\
+Key norm & 90\% & 27 & 22/27 & 17 & 25 \\
+SnapKV & 90\% & 50 & 50/50 & 34 & 0 \\
+SnapKV + question & 90\% & 26 & 13/26 & 19 & 16 \\
+KVzip & 90\% & 41 & 40/41 & 28 & 20 \\
+Counter-causal & 90\% & 119 & 119/119 & 79 & -- \\
+\bottomrule
+\end{tabular}

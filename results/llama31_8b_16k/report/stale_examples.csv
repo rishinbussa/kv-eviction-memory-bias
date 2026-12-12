@@ -1,0 +1,2 @@
+model,item,cond,method,ratio,pred,follow,stale,conf,surv,surv_tok,surv_layers,ctx_len,n_docs,slot,question,org_answer,sub_answer
+unsloth/Meta-Llama-3.1-8B-Instruct,863,known_sub,snapkv_q,0.75,"Pyeongchang County, South Korea.",False,True,0.7854771480857619,0.78515625,0.82421875,"[0.125, 0.5, 0.625, 0.75, 1.0, 0.75, 1.0, 1.0, 0.875, 0.875, 1.0, 1.0, 0.875, 1.0, 0.875, 1.0, 0.875, 0.875, 0.875, 0.75, 0.875, 0.5, 0.75, 0.875, 0.875, 0.5, 0.75, 0.75, 0.375, 0.625, 1.0, 0.625]",16405,62,42,who is going to host the 2018 winter olympics,South Korea,Benin

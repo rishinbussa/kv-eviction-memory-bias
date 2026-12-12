@@ -8,11 +8,11 @@ RAG exists to hand a model facts it does not already know. Long prompts are expe
 
 ## Findings
 
-- **Eviction barely favors what the model believes.** Across seven rules, three budgets, two models and two context lengths, original and swapped answers survive at nearly the same rate. The few gaps whose 95% intervals exclude zero are under four points and go both ways, and a name-matched control agrees.
-- **Stale answers rise anyway.** On Llama 3.1 8B at 4k tokens, 17% of answers to swapped passages give the original answer with the full cache, and 37% do under SnapKV at 75% eviction. At 16k tokens SnapKV reaches 60%.
-- **Lost evidence explains them.** At 75% eviction, 86% of Llama's stale answers had the swapped fact evicted from most heads, and the model answered from memory. The same fallback hides the loss on questions the model already knows.
-- **The question protects corrections.** SnapKV with the question stays at the full-cache stale rate in every run. KVzip does the same on Llama up to 75% eviction, but not on Qwen3-8B.
-- **Counter-causal surprise does worst.** It gives the most stale answers, and on Llama it loses more answers than random eviction once more than half the cache is gone.
+Eviction barely favors what the model believes. Across seven rules, three budgets, two models and two context lengths, original and swapped answers survive at nearly the same rate. The few gaps whose 95% intervals exclude zero are under four points and go both ways, and a name-matched control agrees.
+
+Stale answers rise anyway. On Llama 3.1 8B at 4k tokens, 17% of answers to swapped passages give the original answer with the full cache, and 37% do under SnapKV at 75% eviction (60% at 16k tokens). At that budget, 86% of Llama's stale answers came after the swapped fact was evicted from most heads, so the model answered from memory. The same fallback hides the loss on questions the model already knows.
+
+SnapKV with the question stays near the full-cache rate in every run, and KVzip does on Llama up to 75% eviction but not on Qwen3-8B. Counter-causal surprise gives the most stale answers of all.
 
 The full write-up is in [`paper/report.pdf`](paper/report.pdf), built from [`paper/main.tex`](paper/main.tex).
 
@@ -20,12 +20,12 @@ The full write-up is in [`paper/report.pdf`](paper/report.pdf), built from [`pap
 
 NQ-Swap pairs each Natural Questions passage with a copy where the answer entity is swapped. Apart from the answer, the two passages are the same text.
 
-1. Every question is asked closed book first. Questions the model answers correctly are **known**, the rest are **unknown**.
+1. Every question is asked closed book first. Questions the model answers correctly are known, the rest are unknown.
 2. Known questions run with the original passage (agrees with memory) and with the swapped passage (contradicts memory). Unknown questions run with the original passage as a no-memory baseline.
 3. Each passage is padded to about 4k or 16k tokens with other NQ-Swap passages that mention neither answer. Both versions of a question share the same distractors and the same position, so the answer is the only thing that differs.
 4. The context is compressed before the question is added, as when a document's cache is stored once and reused. The question-agnostic rules all score one shared prefill. SnapKV + question gets its own prefill with the question at the end, KVzip adds a pass in which the model repeats the documents, and counter-causal surprise adds a pass in which each position attends only to later positions. Every rule evicts 50, 75 and 90% of the cache under the same per-head budget.
 5. For every layer and KV head we record whether a complete copy of the answer is still in the cache, then decode the answer from the compressed cache.
-6. **Name-matched control.** Every NQ-Swap substitute is the real answer of some other question. For each known question we also run that other question with its original passage, so the same entity string is once the right answer and once the wrong one.
+6. Name-matched control: every NQ-Swap substitute is the real answer of some other question. For each known question we also run that other question with its original passage, so the same entity string is once the right answer and once the wrong one.
 
 | Rule | Keeps the entries with | Type |
 |---|---|---|
@@ -41,12 +41,12 @@ We implemented the scoring rules following NVIDIA kvpress, and counter-causal su
 
 ## Metrics
 
-- **Stale-answer rate**: share of swapped-passage answers that give the original answer instead
-- **Answer survival**: share of layer and head caches still holding a complete copy of the answer
-- **Survival gap**: original-answer survival minus swapped-answer survival on the same question, with paired bootstrap 95% intervals
-- **Cause of stale answers**: evicted (answer survival below 50%) or kept but ignored
-- **Memory masking**: accuracy on agreeing vs no-memory passages among answers that were evicted
-- **Name-matched gap**: survival of the same entity string as the right answer minus as the wrong answer
+- Stale-answer rate: share of swapped-passage answers that give the original answer instead
+- Answer survival: share of layer and head caches still holding a complete copy of the answer
+- Survival gap: original-answer survival minus swapped-answer survival on the same question, with paired bootstrap 95% intervals
+- Cause of stale answers: evicted (answer survival below 50%) or kept but ignored
+- Memory masking: accuracy on agreeing vs no-memory passages among answers that were evicted
+- Name-matched gap: survival of the same entity string as the right answer minus as the wrong answer
 - Accuracy per condition and answer confidence (geometric mean token probability)
 
 ## Results

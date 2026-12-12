@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Agrees} & \multicolumn{3}{c}{Contradicts} & \multicolumn{3}{c}{No memory} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Rule & 50 & 75 & 90 & 50 & 75 & 90 & 50 & 75 & 90 \\
+\midrule
+No eviction & \multicolumn{3}{c}{95} & \multicolumn{3}{c}{62} & \multicolumn{3}{c}{85} \\
+Random & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
+StreamingLLM & 49 & 45 & 48 & 9 & 4 & 1 & 30 & 22 & 23 \\
+Key norm & 91 & 77 & 36 & 59 & 38 & 8 & 82 & 50 & 17 \\
+SnapKV & 83 & 56 & 41 & 29 & 14 & 3 & 62 & 33 & 15 \\
+SnapKV + question & 95 & 95 & 95 & 62 & 61 & 61 & 85 & 85 & 85 \\
+KVzip & 95 & 90 & 64 & 63 & 46 & 13 & 85 & 77 & 43 \\
+Counter-causal & 83 & 72 & 81 & 10 & 1 & 0 & 63 & 27 & 18 \\
+\bottomrule
+\end{tabular}

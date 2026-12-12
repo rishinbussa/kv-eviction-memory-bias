@@ -1,0 +1,15 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Answer survival (\%)} & \multicolumn{3}{c}{Stale answers (\%)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Rule & Early & Middle & Late & Early & Middle & Late \\
+\midrule
+Random & 9 & 10 & 7 & 0 & 0 & 0 \\
+StreamingLLM & 0 & 5 & 35 & 40 & 31 & 45 \\
+Key norm & 64 & 43 & 35 & 11 & 16 & 31 \\
+SnapKV & 21 & 27 & 42 & 39 & 35 & 36 \\
+SnapKV + question & 72 & 73 & 79 & 19 & 16 & 17 \\
+KVzip & 27 & 30 & 34 & 21 & 12 & 14 \\
+Counter-causal & 2 & 1 & 1 & 67 & 76 & 67 \\
+\bottomrule
+\end{tabular}
