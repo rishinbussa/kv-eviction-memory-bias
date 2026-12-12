@@ -163,7 +163,7 @@ def fig_memory(runs, path, ratio=0.75):
         ax.set_axisbelow(True)
     axes[0].set_yticks(range(len(methods)), [NAMES[m] for m in methods])
     axes[0].invert_yaxis()
-    fig.supxlabel(f"Accuracy among answers evicted at {int(100 * ratio)}% (%)", fontsize=8, y=-0.04)
+    axes[len(axes) // 2].set_xlabel(f"Accuracy (%) among answers evicted at {int(100 * ratio)}%")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.55, 1.12))
     fig.savefig(path)
